@@ -3,7 +3,7 @@ import Comment from "../models/Comment.js";
 import Card from "../models/Card.js";
 import Board from "../models/Board.js";
 import { summarizeText } from "../services/AI.js";
-import { emitToBoard } from "../sockets/socket.js"; 
+import { emitToBoard } from "../sockets/index.js"; 
 
 //! Returns true if the user is one of the board's members
 
@@ -229,7 +229,7 @@ export const likeToggle = async (req, res) => {
 
   comment.likes.push(req.user._id);   // not liked yet, so like
   }
-  
+
   await comment.save();
   await comment.populate("author", "name avatar");
 
