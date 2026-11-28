@@ -194,10 +194,46 @@ if (comments.length < MIN_COMMENTS_FOR_SUMMARY) {
     .join("\n");
 
   const summary = await summarizeText(text);
-  
+
   if (!summary) {
     return res.status(502).json({ success: false, message: "Could not generate summary" });
   }
 
   return res.json({ success: true, data: { summary } });
+};
+//*--------------------------------------------------------------------------------------------*/
+
+//*------------------------------------- Like/Unlike a comment (// POST /api/comments/:id/like)------------------------------------------------
+
+export const likeToggle = async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ success: false, message: "Invalid comment id" });
+  }
+
+  const comment = await Comment.findById(id);
+  if (!comment) {
+    return res.status(404).json({ success: false, message: "Comment not found" });
+  }
+  if (!(await isBoardMember(comment.board, req.user._id))) {
+    return res.status(403).json({ success: false, message: "Not a board member" });
+  }
+
+  // did this user already like it?
+ if (comment.likes.includes(req.user._id)) 
+  {
+  comment.likes.pull(req.user._id);   // already liked, so unlike
+
+  } else {
+
+  comment.likes.push(req.user._id);   // not liked yet, so like
+  }
+  
+  await comment.save();
+  await comment.populate("author", "name avatar");
+
+  emitToBoard(comment.board, "comment:updated", comment);
+
+  return res.json({ success: true, data: comment });
 };
