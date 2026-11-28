@@ -1,13 +1,21 @@
 import { Router } from "express";
-import { auth } from "../middleware/auth.js";
+import { auth } from "../middleware/authToken.js";
 import { requireBoardMember } from "../middleware/boardAccess.js";
-import { createLabel, updateLabel, deleteLabel } from "../controllers/cardDetailsController.js";
+import {
+    createLabel, updateLabel, deleteLabel, addCardMember, removeCardMember, setDueDate
+} from "../controllers/cardDetailsController.js";
 const router = Router();
 
-// Create a label on a board
+
 router.post("/boards/:boardId/labels", auth, requireBoardMember, createLabel);
-//Edit a label
 router.put("/boards/:boardId/labels/:labelId", auth, requireBoardMember, updateLabel);
-//Delete a label
 router.delete("/boards/:boardId/labels/:labelId", auth, requireBoardMember, deleteLabel);
+
+//Card routes: no requireBoardMember, because the URL has a card id (not a board id).
+//The controller checks the board itself
+router.post("/cards/:id/members/:userId", auth, addCardMember);
+router.delete("/cards/:id/members/:userId", auth, removeCardMember);
+router.put("/cards/:id/due", auth, setDueDate);
+router.post("/cards/:id/labels/:labelId", auth, addCardLabel);
+router.delete("/cards/:id/labels/:labelId", auth, removeCardLabel);
 export default router;
