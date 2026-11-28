@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { auth } from "../middleware/auth.js";
+import { auth } from "../middleware/authToken.js";
 import { requireBoardMember } from "../middleware/boardAccess.js";
 import { createLabel, updateLabel, deleteLabel } from "../controllers/cardDetailsController.js";
 const router = Router();

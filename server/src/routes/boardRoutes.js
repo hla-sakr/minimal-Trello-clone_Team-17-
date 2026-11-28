@@ -1,7 +1,7 @@
 //Member(2) - Hla 
 //Define the board endpoints and connect them to their controller functions
 import { Router } from "express"; //allows us to create separate route groups
-import { auth } from "../middleware/auth.js";
+import { auth } from "../middleware/authToken.js";
 import { requireBoardMember, requireBoardOwner } from "../middleware/boardAccess.js";
 import {
   createBoard, getBoards, getBoard, updateBoard,
