@@ -2,7 +2,9 @@ import { Router } from "express";
 import { auth } from "../middleware/authToken.js";
 import { requireBoardMember } from "../middleware/boardAccess.js";
 import {
-    createLabel, updateLabel, deleteLabel, addCardMember, removeCardMember, setDueDate
+    createLabel, updateLabel, deleteLabel,
+    addCardMember, removeCardMember, setDueDate, // add and remove were missing from the import statement
+    addCardLabel, removeCardLabel
 } from "../controllers/cardDetailsController.js";
 const router = Router();
 
