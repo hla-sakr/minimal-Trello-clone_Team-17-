@@ -4,6 +4,7 @@ import List from "../models/List.js";
 import Card from "../models/Card.js";
 import Comment from "../models/Comment.js";
 import { getBoardForMember } from "../middleware/boardAccess.js";
+import { emitToBoard } from "../sockets/index.js";
 
 
 // 1. Create List
@@ -44,6 +45,9 @@ export async function createList(req, res) {
       title: title.trim(),
       position: position
     });
+
+    // send event to all users in this board
+    emitToBoard(board._id, "list:created", list);
 
     return res.status(201).json({
       success: true,
@@ -153,6 +157,9 @@ export async function updateList(req, res) {
     // save list
     await list.save();
 
+    // send event to all users in this board
+    emitToBoard(list.board, "list:updated", list);
+
     return res.status(200).json({
       success: true,
       data: list
@@ -214,6 +221,11 @@ export async function deleteList(req, res) {
 
     // delete the list
     await List.findByIdAndDelete(id);
+
+    // send event to all users in this board
+    emitToBoard(list.board, "list:deleted", {
+      _id: list._id
+    });
 
     return res.status(200).json({
       success: true,
@@ -312,6 +324,9 @@ export async function moveList(req, res) {
     const updatedLists = await List.find({
       board: board._id
     }).sort({ position: 1 });
+
+    // send event to all users in this board
+    emitToBoard(board._id, "list:moved", updatedLists);
 
     return res.status(200).json({
       success: true,
