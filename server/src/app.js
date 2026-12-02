@@ -1,72 +1,92 @@
-/*Configure the Express application and connect all the routes and middleware*/
+/* Configure the Express application and connect all the routes and middleware */
 
 import express from "express";
 import cors from "cors";
+
 import authRoutes from "./routes/authRoutes.js";
-import boardRoutes from "./routes/boardRoutes.js"; // Added by hla 
+import boardRoutes from "./routes/boardRoutes.js";
 import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
+import listRoutes from "./routes/listRoutes.js";
+import searchRoutes from "./routes/searchRoutes.js";
 
-//Creates an Express application instance
+// Creates an Express application instance
 const app = express();
 
 app.use(cors({
   origin: process.env.CLIENT_URL
 }));
 
-//express.json() parses the incoming JSON 
-//and makes the result available as a JavaScript object
+// Parses incoming JSON requests
 app.use(express.json());
 
-//a simple GET endpoint to check whether the backend is running
+// Check if the backend is running
 app.get("/api/health", (req, res) => {
   res.json({
-    success: true, data: "API is running"
+    success: true,
+    data: "API is running"
   });
 });
 
-//this means every route defined inside authRoutes.js starts with /api/auth
+// Auth routes
 app.use("/api/auth", authRoutes);
 
-//It tells Express to use boardRoutes whenever an incoming request starts with /api/boards
-app.use("/api/boards", boardRoutes); // Added by hla
-//this means every route defined inside userRoutes.js starts with /api/users
+// Board routes
+app.use("/api/boards", boardRoutes);
+
+// User routes
 app.use("/api/users", userRoutes);
 
-//this means every route defined inside cardDetailsRoutes.js starts with /api
+// Card details routes
 app.use("/api", cardDetailsRoutes);
-//404 for unknown routes
+
+// Comment routes
+app.use("/api", commentRoutes);
+
+// List routes - Member 3
+app.use("/api", listRoutes);
+
+// 404 for unknown routes
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: "URL not found" });
+  res.status(404).json({
+    success: false,
+    message: "URL not found"
+  });
 });
 
-// Error handler (keeps the { success, message } format)
+// Error handler
 app.use((err, req, res, next) => {
   let status = err.status || 500;
   let message = err.message;
 
-  if (err.code === 11000) { //duplicate key (e.g. email)
+  if (err.code === 11000) {
     status = 400;
     message = "Email already exists";
   }
-  else if (err.name === "ValidationError") {   //Mongoose rules broken
+  else if (err.name === "ValidationError") {
     status = 400;
-    message = Object.values(err.errors).map((e) => e.message).join(", ");
+    message = Object.values(err.errors)
+      .map((e) => e.message)
+      .join(", ");
   }
-  else if (err.name === "CastError") {    //bad id like /boards/123
+  else if (err.name === "CastError") {
     status = 400;
     message = "Invalid id";
   }
 
   if (status === 500) {
-    console.error(err);  // log the real error for you
-    message = "Server error";  //but don't leak details to users
+    console.error(err);
+    message = "Server error";
   }
-  res.status(status).json({ success: false, message });
+
+  res.status(status).json({
+    success: false,
+    message
+  });
 });
 
-
-app.use("/api", commentRoutes); //for routing comments
+// Search routes
+app.use("/api/search", searchRoutes);
 
 export default app;
