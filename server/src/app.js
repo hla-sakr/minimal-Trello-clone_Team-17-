@@ -9,6 +9,7 @@ import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
 import listRoutes from "./routes/listRoutes.js";
+import searchRoutes from "./routes/searchRoutes.js";
 
 // Creates an Express application instance
 const app = express();
@@ -84,5 +85,8 @@ app.use((err, req, res, next) => {
     message
   });
 });
+
+// Search routes
+app.use("/api/search", searchRoutes);
 
 export default app;
