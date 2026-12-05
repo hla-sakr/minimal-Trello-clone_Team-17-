@@ -48,6 +48,10 @@ export default function AuthProvider({ children }) {
         // The Provider makes the information available to its children.
         // value specifies what information is shared.
         // children represents the components placed inside the provider.
+
+        // The value prop is an object that contains the
+        //  1. user state 2. setUser function 3.loading state 3.login 4.register 5.logout functions. 
+        // This allows any component that consumes this context to access these values and functions.
         <AuthContext.Provider
             value={{ user, setUser, loading, login, register, logout }}
         >
