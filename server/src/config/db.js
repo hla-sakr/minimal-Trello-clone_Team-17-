@@ -15,7 +15,9 @@ export default async function connectDB() {
            minimal-Trello-clone_Team-17: The database name
         */
         //await make us Wait until the connection succeeds or fails before moving to the next line
-        await mongoose.connect(process.env.MONGO_URI);
+        await mongoose.connect(process.env.MONGO_URI, {
+            serverSelectionTimeoutMS: 8000, // give up after 8 seconds
+        });
         console.log("MongoDB connected");
     } catch (err) {
         console.error("MongoDB error:", err.message);
