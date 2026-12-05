@@ -10,3 +10,11 @@ export const loginLimiter = rateLimit({
     legacyHeaders: false,
     message: { success: false, message: "Too many attempts. Try again in 15 minutes." },
 });
+
+export const emailCheckLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30, // 30 checks per IP per 15 minutes
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: "Too many attempts. Try again later." },
+});

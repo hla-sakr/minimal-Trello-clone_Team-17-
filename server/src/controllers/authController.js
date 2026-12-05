@@ -84,6 +84,16 @@ export async function login(req, res) {
   });
 }
 
+// POST /api/auth/check-email
+export async function checkEmail(req, res) {
+  const { email } = req.body || {};
+  if (!isEmail(email)) {
+    return res.status(400).json({ success: false, message: "Please enter a valid email" });
+  }
+  const exists = await User.exists({ email: email.trim().toLowerCase() });
+  res.json({ success: true, data: { exists: !!exists } });
+}
+
 // GET /api/auth/me
 export async function getMe(req, res) {
   res.json({

@@ -1,6 +1,9 @@
 /*Axios is a JavaScript library used to send HTTP requests from your frontend to your backend. */
 // this file automatically adds the token to the request header
+
 import axios from "axios";
+
+import { getToken, clearToken } from "../utils/tokenStorage";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -9,7 +12,7 @@ const api = axios.create({
 //Runs BEFORE every request: attach the token
 api.interceptors.request.use((config) => {
     //Checks whether the browser has a saved token
-  const token = localStorage.getItem("token");
+  const token = getToken();
   if (token) 
     config.headers.Authorization = `Bearer ${token}`;
   return config;
@@ -21,7 +24,7 @@ api.interceptors.response.use(
   (error) => {
     //server returns 401 when the token is missing, expired (7 days), or the user was deleted.
     if (error.response?.status === 401) {
-      localStorage.removeItem("token");
+      clearToken();
       //frontend then clears the token and goes to login if the user is not already there.
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";

@@ -1,5 +1,5 @@
 /* if someone tries to visit: http://localhost:5173/profile
-But they haven't logged in.We don't want them to access the profile page.
+But they haven't logged in. We don't want them to access the profile page.
 We need something that checks whether the user is authenticated before displaying certain pages.
 That's the job of ProtectedRoute */
 

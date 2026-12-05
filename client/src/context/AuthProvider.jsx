@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../api/axios";
 import { AuthContext } from "./authContext";
+import { getToken, setToken, clearToken } from "../utils/tokenStorage";
 
 //localStorage keeps the token after a page refresh. 
 //Without it, refreshing would log you out.
@@ -11,7 +12,7 @@ export default function AuthProvider({ children }) {
 
     //On first load: if a token exists, ask the server who it belongs to
     useEffect(() => {
-        const token = localStorage.getItem("token");
+        const token = getToken();
         if (!token) {
             //On refresh, user is null for a split second 
             //while /me runs. Without loading,
@@ -22,24 +23,24 @@ export default function AuthProvider({ children }) {
         //The useEffect on load answers "I have a token, but is it still valid?" by calling GET /auth/me
         api.get("/auth/me")
             .then((res) => setUser(res.data.data))
-            .catch(() => localStorage.removeItem("token"))
+            .catch(() => clearToken())
             .finally(() => setLoading(false));
     }, []);
 
-    async function login(email, password) {
+    async function login(email, password, remember = true) {
         const res = await api.post("/auth/login", { email, password });
-        localStorage.setItem("token", res.data.data.token);
+        setToken(res.data.data.token, remember);
         setUser(res.data.data.user);
     }
 
     async function register(name, email, password) {
         const res = await api.post("/auth/register", { name, email, password });
-        localStorage.setItem("token", res.data.data.token);
+        setToken(res.data.data.token, true);
         setUser(res.data.data.user);
     }
 
     function logout() {
-        localStorage.removeItem("token");
+        clearToken();
         setUser(null);
     }
 

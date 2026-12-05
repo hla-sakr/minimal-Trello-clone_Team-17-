@@ -1,2 +1,71 @@
-// client/src/pages/RegisterPage.jsx
-export default function RegisterPage() { return <h1>Register</h1>; }
+
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import AuthCard from "../components/auth/AuthCard";
+import useAuth from "../hooks/useAuth";
+import getErrorMessage from "../utils/getErrorMessage";
+import SocialButtons from "../components/auth/SocialButtons";
+
+
+function checkPassword(p) {
+  if (p.length < 8) return "Password must be at least 8 characters";
+  if (!/[A-Za-z]/.test(p) || !/\d/.test(p)) return "Password must include a letter and a number";
+  return "";
+}
+
+export default function RegisterPage() {
+  const { register } = useAuth();
+  const [name, setName] = useState("");
+  const location = useLocation();
+  const [email, setEmail] = useState(location.state?.email || "");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const pwError = checkPassword(password);
+    if (pwError) 
+      return setError(pwError);
+
+    setError("");
+    setSubmitting(true);
+    try {
+      await register(name.trim(), email.trim(), password);
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <AuthCard title="Sign up for your account">
+      {error && <div className="auth-error">{error}</div>}
+
+      <form onSubmit={handleSubmit}>
+        <label className="auth-label" htmlFor="name">Full name</label>
+        <input id="name" className="auth-input" placeholder="Enter full name" maxLength={50}
+          value={name} onChange={(e) => setName(e.target.value)} required />
+
+        <label className="auth-label" htmlFor="email">Email</label>
+        <input id="email" type="email" className="auth-input" placeholder="Enter your email"
+          value={email} onChange={(e) => setEmail(e.target.value)} required />
+
+        <label className="auth-label" htmlFor="password">Password</label>
+        <input id="password" type="password" className="auth-input"
+          placeholder="At least 8 characters, a letter and a number"
+          value={password} onChange={(e) => setPassword(e.target.value)} required />
+
+        <button className="btn-primary" disabled={submitting}>
+          {submitting ? "Creating account..." : "Sign up"}
+        </button>
+      </form>
+
+      <SocialButtons heading="Or sign up with:" />
+
+      <div className="auth-links">
+        <Link to="/login">Already have an account? Log in</Link>
+      </div>
+    </AuthCard>
+  );
+}
