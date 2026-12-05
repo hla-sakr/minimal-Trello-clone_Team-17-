@@ -1,0 +1,156 @@
+/* Comments and activity panel, styled after the Trello dark card.
+   Colors were sampled from the screenshot. This only styles the right-hand
+   panel; the card modal around it belongs to the card component.
+   The panel itself is #303134 (set by the modal / wrapper); the inputs and
+   comment bubbles are DARKER than the panel (#242528), like in Trello. */
+
+.cs {
+  --panel: #303134;
+  --field: #242528;      /* comment box + comment bubbles */
+  --border: #46474b;
+  --text: #b2b3b6;
+  --text-strong: #e2e3e5;
+  --muted: #96979b;
+  --blue: #659bef;
+  --avatar: #0c59d6;
+  --danger: #f87168;
+
+  color: var(--text);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- header: icon + title on the left, button on the right ---------- */
+.cs-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cs-header svg { flex: none; color: var(--text); }
+.cs h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+/* ---------- buttons ---------- */
+.cs-btn {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 12px;
+  margin: 8px 8px 0 0;
+  background: transparent;
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.cs-btn:hover { background: #3a3b3f; }
+.cs-btn:disabled { opacity: .5; cursor: not-allowed; }
+.cs-header .cs-btn { margin: 0; }          /* "Summarize" = Trello's "Show details" */
+.cs-save { background: var(--blue); border-color: var(--blue); color: #14171a; }
+.cs-save:hover { background: #8db5f4; }
+.cs button:focus-visible,
+.cs textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- "Write a comment..." box ----------
+   Looks like a one-line field and grows when you click into it. */
+.cs-input {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text-strong);
+  font: inherit;
+  resize: none;
+}
+.cs-input::placeholder { color: var(--text); }
+.cs-input:focus { height: 84px; }
+
+.cs-error { margin: 12px 0 0; color: var(--danger); }
+
+/* ---------- AI summary ---------- */
+.cs-summary {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--field);
+  border: 1px solid var(--blue);
+  color: var(--text-strong);
+}
+.cs-summary p { margin: 4px 0 8px; white-space: pre-wrap; }
+
+/* ---------- one comment ---------- */
+.cs-item { display: flex; gap: 12px; margin-top: 20px; }
+.cs-body { flex: 1; min-width: 0; }
+.cs-body strong { color: var(--text-strong); font-weight: 700; }
+.cs-time { margin-left: 6px; font-size: 12px; color: var(--muted); }
+
+.cs-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--avatar);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cs-bubble {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text-strong);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- under a comment: reaction pill, Edit • Delete ---------- */
+.cs-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text);
+}
+.cs-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cs-like:hover { background: #1c1d1f; }
+.cs-like.on { border-color: var(--blue); color: var(--blue); }  /* you liked it */
+
+.cs-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cs-link:hover { color: var(--text-strong); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-input, .cs-btn, .cs-like { transition: background-color .12s, height .12s; }
+}
