@@ -1,0 +1,49 @@
+/* Card Tile */
+
+.card-tile {
+    width: 100%;
+    background: white;
+    color: #172b4d;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.card-tile:hover {
+    border-color: #579dff;
+}
+
+
+.card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-form input,
+.card-form textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.card-form button {
+    background: #0c66e4;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.delete-card {
+    background: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    cursor: pointer;
+}

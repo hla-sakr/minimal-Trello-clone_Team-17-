@@ -10,7 +10,7 @@ import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
 import listRoutes from "./routes/listRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
-
+import cardRoutes from "./routes/cardRoutes.js";
 // Creates an Express application instance
 const app = express();
 
@@ -46,6 +46,9 @@ app.use("/api", commentRoutes);
 
 // List routes - Member 3
 app.use("/api", listRoutes);
+
+// Card routes - Member 4
+app.use("/api", cardRoutes);
 
 // 404 for unknown routes
 app.use((req, res) => {
