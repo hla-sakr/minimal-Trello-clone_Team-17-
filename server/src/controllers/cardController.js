@@ -1,6 +1,11 @@
+
 import mongoose from "mongoose";
-import Card from "../models/Card.js";//Perform card database operations
-import { getBoardForMember } from "../middleware/boardAccess.js";//Check whether the user has permission
+import Card from "../models/Card.js";
+import List from "../models/List.js";
+import Comment from "../models/Comment.js";
+import { getBoardForMember } from "../middleware/boardAccess.js";
+import { emitToBoard } from "../sockets/index.js";
+
 
 const POSITION_GAP = 65536;
 
@@ -9,7 +14,7 @@ const POSITION_GAP = 65536;
 // Create a new card in a list example using post <POST /api/lists/L1/cards>
 export async function createCard(req, res) {
 
-    //It extracts the list ID and the new card's title
+  //It extracts the list ID and the new card's title
   const { listId } = req.params;
   const { title } = req.body || {};
 
@@ -29,11 +34,7 @@ export async function createCard(req, res) {
     });
   }
 
-  //not implemented yet so i made it manually <lesa hattzbt>
-  // Retrieve the registered List model
-  const List = mongoose.model("List");
-
-  // Find the list
+  // Find the list using Member 3's List model
   const list = await List.findById(listId);
 
   if (!list) {
@@ -50,7 +51,8 @@ export async function createCard(req, res) {
   // Find the last card in the list
   const lastCard = await Card.findOne({
     list: list._id
-  }).sort({ position: -1 });//sort descending order to return last iteam in the list to get its position 
+  }).sort({ position: -1 });
+  //sort descending order to return last item in the list to get its position
 
   // Calculate the new card position
   const position = lastCard
@@ -65,6 +67,10 @@ export async function createCard(req, res) {
     position: position
   });
 
+  // Socket.IO: notify all connected users viewing this board
+  // Send the newly created card
+  emitToBoard(card.board, "card:created", card);
+
   // Return the created card
   return res.status(201).json({
     success: true,
@@ -75,11 +81,12 @@ export async function createCard(req, res) {
 
 
 
+
 //second part 
 // GET /api/cards/:id
 export async function getCard(req, res) {
 
-    //extract the card ID
+  //extract the card ID
   const { id } = req.params;
 
   // Validate card ID,,card ID has the correct format??
@@ -103,8 +110,13 @@ export async function getCard(req, res) {
   // Check board membership (ba reuse Member 2's function)
   await getBoardForMember(card.board, req.user._id);
 
-  // Populate assigned members(replacing an ID with the actual information(name email and the avatar) associated with that ID)
+  // Populate assigned members
+  // replacing an ID with the actual information
+  // (name email and the avatar) associated with that ID
   await card.populate("members", "name email avatar");
+
+  // No Socket.IO event because retrieving a card
+  // does not change anything in the database
 
   // Return the card
   return res.status(200).json({
@@ -117,12 +129,11 @@ export async function getCard(req, res) {
 
 
 
-
 //third part
 // PUT /api/cards/:id
 export async function updateCard(req, res) {
 
-  // extract id ,title , description 
+  // extract id, title, description
   const { id } = req.params;
   const { title, description } = req.body || {};
 
@@ -185,15 +196,16 @@ export async function updateCard(req, res) {
   // Save changes to MongoDB
   await card.save();
 
+  // Socket.IO: notify all connected users that the card was updated
+  // Send the updated card information
+  emitToBoard(card.board, "card:updated", card);
+
   // Return the updated card
   return res.status(200).json({
     success: true,
     data: card
   });
 }
-
-
-
 
 
 
@@ -227,8 +239,15 @@ export async function deleteCard(req, res) {
   // Check board membership
   await getBoardForMember(card.board, req.user._id);
 
+  // Delete all comments associated with this card
+  await Comment.deleteMany({ card: card._id });
+
   // Delete the card from MongoDB
   await card.deleteOne();
+
+  // Socket.IO: notify all connected users that the card was deleted
+  // Only send its ID because users need to remove it from their UI
+  emitToBoard(card.board, "card:deleted", { id: id });
 
   // Return the deleted card ID
   return res.status(200).json({
@@ -241,32 +260,14 @@ export async function deleteCard(req, res) {
 
 
 
-
-
-
 // Fifth part
 // PUT /api/cards/:id/move
 export async function moveCard(req, res) {
 
-  // Extract request information<position is given by the front end and calc part will be later lesa>
+  // Extract request information
+  // position is given by the front end and calc part will be later lesa
   const { id } = req.params;
   const { toListId, position } = req.body || {};
-
-// Check whether another card occupies the requested position
-//seach 3la card 3ndha same destination list, w same requested position bas <$ne:> means not equal to the current card's ID
-const occupiedPosition = await Card.findOne({
-  list: destinationList._id,
-  position: position,
-  _id: { $ne: card._id }
-});
-
-if (occupiedPosition) {
-  return res.status(409).json({
-    success: false,
-    message: "Card position is already occupied"
-  });
-}
-
 
   // Validate card ID
   if (!mongoose.isObjectIdOrHexString(id)) {
@@ -285,7 +286,8 @@ if (occupiedPosition) {
   }
 
   // Validate position
-  //Checks whether the position is an actual number and is not infinite or NaN (Not a Number)
+  // Checks whether the position is an actual number
+  // and is not infinite or NaN (Not a Number)
   if (!Number.isFinite(position)) {
     return res.status(400).json({
       success: false,
@@ -306,10 +308,7 @@ if (occupiedPosition) {
   // Check board membership
   await getBoardForMember(card.board, req.user._id);
 
-  // Retrieve the registered List model<not implemented lesa hattzbt>
-  const List = mongoose.model("List");
-
-  // Find the destination list
+  // Find the destination list using Member 3's List model
   const destinationList = await List.findById(toListId);
 
   // Check if the destination list exists
@@ -328,12 +327,33 @@ if (occupiedPosition) {
     });
   }
 
+  // Check whether another card occupies the requested position
+  // search 3la card 3ndha same destination list,
+  // w same requested position
+  // $ne means not equal to the current card's ID
+  const occupiedPosition = await Card.findOne({
+    list: destinationList._id,
+    position: position,
+    _id: { $ne: card._id }
+  });
+
+  if (occupiedPosition) {
+    return res.status(409).json({
+      success: false,
+      message: "Card position is already occupied"
+    });
+  }
+
   // Update card location and position
   card.list = destinationList._id;
   card.position = position;
 
   // Save changes to MongoDB
   await card.save();
+
+  // Socket.IO: notify all connected users that the card was moved
+  // Send the card with its new list and position
+  emitToBoard(card.board, "card:moved", card);
 
   // Return the updated card
   return res.status(200).json({
