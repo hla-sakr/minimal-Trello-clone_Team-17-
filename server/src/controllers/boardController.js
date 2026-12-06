@@ -3,6 +3,8 @@
 import mongoose from "mongoose";
 import Board from "../models/Board.js";
 import User from "../models/User.js";
+//Member 1's real-time helpers: send an event to a board room, and kick a user out of it
+import { emitToBoard, removeUserFromBoardRoom } from "../sockets/index.js";
 
 //This is a reusable function for sending error responses
 const fail = (res, status, message) =>
@@ -49,7 +51,8 @@ export async function updateBoard(req, res) {
   await req.board.save(); // save the updated board to mongodb
   const board = await req.board.populate("members", MEMBER_FIELDS);
 
-  // TODO(socket): emitToBoard(board._id, "board:updated", board);
+  //tell every member viewing this board that the title changed
+  emitToBoard(board._id, "board:updated", board);
   res.json({ success: true, data: board });
 }
 
@@ -88,7 +91,8 @@ export async function addMember(req, res) {
   if (!board) return fail(res, 400, "User is already a member");
 
   await board.populate("members", MEMBER_FIELDS);
-  // TODO(socket): emitToBoard(board._id, "board:memberAdded", board);
+  //tell every member viewing this board that someone joined
+  emitToBoard(board._id, "board:memberAdded", board);
   res.json({ success: true, data: board });
 }
 
@@ -117,7 +121,11 @@ export async function removeMember(req, res) {
   );
 
   await board.populate("members", MEMBER_FIELDS);
-  // TODO(socket): emitToBoard(board._id, "board:memberRemoved", board);
-  // TODO(socket): kick the removed user's sockets out of the board room
+
+  // Order matters: tell the room FIRST (the removed user is still in it, so their
+  // browser receives the event and can redirect), THEN kick their sockets out.
+  emitToBoard(board._id, "board:memberRemoved", board);
+  removeUserFromBoardRoom(board._id, userId);
+
   res.json({ success: true, data: board });
 }
