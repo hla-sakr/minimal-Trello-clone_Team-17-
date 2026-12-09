@@ -1,17 +1,9 @@
 import mongoose from "mongoose";
 import Comment from "../models/Comment.js";
 import Card from "../models/Card.js";
-import Board from "../models/Board.js";
+import { getBoardForMember } from "../middleware/boardAccess.js";
 import { summarizeText } from "../services/AI.js";
-import { emitToBoard } from "../sockets/index.js"; 
-
-//! Returns true if the user is one of the board's members
-
-async function isBoardMember(boardId, userId) {
-  const board = await Board.findById(boardId);
-  if (!board) return false;
-  return board.members.some((m) => m.equals(userId));
-}
+import { emitToBoard } from "../sockets/index.js";
 
 //*----------------- GET /api/cards/:cardId/comments-----------------------
 
@@ -27,9 +19,8 @@ export const getComments = async (req, res) => {
   if (!card) {// Check if the card exists in the database
     return res.status(404).json({ success: false, message: "Card not found" });
   }
-  if (!(await isBoardMember(card.board, req.user._id))) {// Check if the user making the request is a member of the board associated with the card
-    return res.status(403).json({ success: false, message: "Not a board member" });
-  }
+
+  await getBoardForMember(card.board, req.user._id);// Check if the user making the request is a member of the board associated with the card
 
   const comments = await Comment.find({ card: cardId }) // Find all comments connected with the specified cardId
     .sort({ createdAt: 1 }) // oldest first, newest last
@@ -56,9 +47,8 @@ export const createComment = async (req, res) => {
   if (!card) {
     return res.status(404).json({ success: false, message: "Card not found" });
   }
-  if (!(await isBoardMember(card.board, req.user._id))) {// Check if the user making the request is a member of the board associated with the card
-    return res.status(403).json({ success: false, message: "Not a board member" });
-  }
+
+  await getBoardForMember(card.board, req.user._id);// Check if the user making the request is a member of the board associated with the card
 
   const created = await Comment.create({// Create a new comment in the database
     card: card._id,
@@ -77,8 +67,8 @@ export const createComment = async (req, res) => {
   // It broadcasts the new comment to everyone currently viewing that board
   // so their screens update without a refresh.
 
-  emitToBoard(card.board.toString(), "comment:created", comment);
-  //*           which board?           what happened?   the data
+  emitToBoard(card.board, "comment:created", comment);
+  //*           which board?  what happened?   the data
 
   return res.status(201).json({ success: true, data: comment });
 };
@@ -103,9 +93,9 @@ export const updateComment = async (req, res) => {
   if (!comment) {
     return res.status(404).json({ success: false, message: "Comment not found" });
   }
-  if (!(await isBoardMember(comment.board, req.user._id))) {
-    return res.status(403).json({ success: false, message: "Not a board member" });
-  }
+
+  await getBoardForMember(comment.board, req.user._id);
+
   if (!comment.author.equals(req.user._id)) {
     return res.status(403).json({ success: false, message: "Only the author can edit this comment" });
   }
@@ -115,6 +105,8 @@ export const updateComment = async (req, res) => {
   comment.text = text;
   await comment.save();
   await comment.populate("author", "name avatar");
+
+  emitToBoard(comment.board, "comment:updated", comment);
 
   return res.json({ success: true, data: comment });
 };
@@ -135,16 +127,16 @@ export const deleteComment = async (req, res) => {
   if (!comment) {
     return res.status(404).json({ success: false, message: "Comment not found" });
   }
-  if (!(await isBoardMember(comment.board, req.user._id))) {
-    return res.status(403).json({ success: false, message: "Not a board member" });
-  }
+
+  await getBoardForMember(comment.board, req.user._id);
+
   if (!comment.author.equals(req.user._id)) {
     return res.status(403).json({ success: false, message: "Only the author can delete this comment" });
   }
 
   await comment.deleteOne();
 
-  emitToBoard(comment.board.toString(), "comment:deleted", { id, cardId: comment.card });
+  emitToBoard(comment.board, "comment:deleted", { id, cardId: comment.card });
 
   return res.json({ success: true, data: { id } });
 };
@@ -156,7 +148,6 @@ const MIN_COMMENTS_FOR_SUMMARY = 3;
 
 export const summarizeComments = async (req, res) => {
   const { cardId } = req.params;
-  
 
   if (!mongoose.isValidObjectId(cardId)) {
     return res.status(400).json({ success: false, message: "Invalid card id" });
@@ -164,29 +155,23 @@ export const summarizeComments = async (req, res) => {
 
   const card = await Card.findById(cardId);
 
-
   if (!card) {
     return res.status(404).json({ success: false, message: "Card not found" });
   }
-  if (!(await isBoardMember(card.board, req.user._id))) {
-    return res.status(403).json({ success: false, message: "Not a board member" });
-  }
+
+  await getBoardForMember(card.board, req.user._id);
 
   const comments = await Comment.find({ card: cardId })
     .sort({ createdAt: -1 })//newest first
     .limit(30) // only the latest 30
     .populate("author", "name");
 
-  if (comments.length === 0) {
-    return res.status(400).json({ success: false, message: "No comments to summarize" });
+  if (comments.length < MIN_COMMENTS_FOR_SUMMARY) {
+    return res.status(400).json({
+      success: false,
+      message: "Not enough comments to summarize at the moment.",
+    });
   }
-  
-if (comments.length < MIN_COMMENTS_FOR_SUMMARY) {
-  return res.status(400).json({
-    success: false,
-    message: "Not enough comments to summarize at the moment.",
-  });
-}
 
   const text = comments
     .reverse() // oldest first
@@ -216,18 +201,16 @@ export const likeToggle = async (req, res) => {
   if (!comment) {
     return res.status(404).json({ success: false, message: "Comment not found" });
   }
-  if (!(await isBoardMember(comment.board, req.user._id))) {
-    return res.status(403).json({ success: false, message: "Not a board member" });
-  }
+
+  await getBoardForMember(comment.board, req.user._id);
 
   // did this user already like it?
- if (comment.likes.includes(req.user._id)) 
-  {
-  comment.likes.pull(req.user._id);   // already liked, so unlike
+  const alreadyLiked = comment.likes.some((u) => u.equals(req.user._id));
 
+  if (alreadyLiked) {
+    comment.likes.pull(req.user._id);   // already liked, so unlike
   } else {
-
-  comment.likes.push(req.user._id);   // not liked yet, so like
+    comment.likes.push(req.user._id);   // not liked yet, so like
   }
 
   await comment.save();

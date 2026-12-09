@@ -3,7 +3,7 @@ const { Schema } = mongoose;
 
 const commentSchema = new Schema(
   {
-    card: { type: Schema.Types.ObjectId, ref: "Card", required: true, index: true }, //!need to do when card done
+    card: { type: Schema.Types.ObjectId, ref: "Card", required: true, index: true },
     board: { type: Schema.Types.ObjectId, ref: "Board", required: true },
     author: { type: Schema.Types.ObjectId, ref: "User", required: true },
     text: { type: String, required: true, trim: true },
