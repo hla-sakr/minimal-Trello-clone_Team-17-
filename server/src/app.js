@@ -50,6 +50,10 @@ app.use("/api", listRoutes);
 // Card routes - Member 4
 app.use("/api", cardRoutes);
 
+// Search routes
+app.use("/api/search", searchRoutes);
+
+
 // 404 for unknown routes
 app.use((req, res) => {
   res.status(404).json({
@@ -89,7 +93,5 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Search routes
-app.use("/api/search", searchRoutes);
 
 export default app;
