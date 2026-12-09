@@ -47,3 +47,31 @@
     padding: 10px;
     cursor: pointer;
 }
+
+/* .card-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+}
+
+.card-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: white;
+    color: #172b4d;
+    border-radius: 8px;
+    padding: 16px;
+    z-index: 100;
+} */
+
+/* .comment-section { margin: 16px 0; }
+.comment-section textarea { width: 100%; padding: 8px; margin-bottom: 8px; box-sizing: border-box; }
+.comment-summary { background: #f1f2f4; padding: 8px; border-radius: 8px; }
+.comment { border-top: 1px solid #ddd; padding: 8px 0; } */
