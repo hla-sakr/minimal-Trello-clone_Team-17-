@@ -4,6 +4,7 @@
 import axios from "axios";
 
 import { getToken, clearToken } from "../utils/tokenStorage";
+import { disconnectSocket } from "./socket";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -11,9 +12,9 @@ const api = axios.create({
 
 //Runs BEFORE every request: attach the token
 api.interceptors.request.use((config) => {
-    //Checks whether the browser has a saved token
+  //Checks whether the browser has a saved token
   const token = getToken();
-  if (token) 
+  if (token)
     config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -24,6 +25,7 @@ api.interceptors.response.use(
   (error) => {
     //server returns 401 when the token is missing, expired (7 days), or the user was deleted.
     if (error.response?.status === 401) {
+      disconnectSocket();
       clearToken();
       //frontend then clears the token and goes to login if the user is not already there.
       if (window.location.pathname !== "/login") {

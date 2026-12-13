@@ -8,8 +8,15 @@ import useAuth from "../../hooks/useAuth";
 
 export default function ProtectedRoute() {
   const { user, loading } = useAuth();
-  if (loading) 
+
+  if (loading) {
     return <p>Loading...</p>;
-  //Navigate is provided by React Router, It redirects the user to the login page.
-  return user ? <Outlet /> : <Navigate to="/login" replace />;
+  }
+
+  //Navigate is provided by React Router, It redirects the user to the login page
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
 }

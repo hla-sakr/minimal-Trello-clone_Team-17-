@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import api from "../api/axios";
 import { AuthContext } from "./authContext";
 import { getToken, setToken, clearToken } from "../utils/tokenStorage";
+import { disconnectSocket } from "../api/socket";
 
 //localStorage keeps the token after a page refresh. 
 //Without it, refreshing would log you out.
@@ -40,8 +41,10 @@ export default function AuthProvider({ children }) {
     }
 
     function logout() {
+        disconnectSocket();   // <- new line: close the old user's socket
         clearToken();
         setUser(null);
+        navigate("/login", { replace: true });
     }
 
     return (

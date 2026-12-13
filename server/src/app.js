@@ -8,6 +8,8 @@ import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
 
+import { emitToBoard } from "./sockets/index.js";
+
 //Creates an Express application instance
 const app = express();
 
@@ -36,6 +38,22 @@ app.use("/api/users", userRoutes);
 
 //this means every route defined inside cardDetailsRoutes.js starts with /api
 app.use("/api", cardDetailsRoutes);
+
+// TEMPORARY SOCKET TEST ROUTE
+app.get("/api/test-emit/:boardId", (req, res) => {
+
+    emitToBoard(
+        req.params.boardId,
+        "card:created",
+        {
+            _id: "test",
+            title: "Hello live!"
+        }
+    );
+
+    res.json({ ok: true });
+});
+
 //404 for unknown routes
 app.use((req, res) => {
   res.status(404).json({ success: false, message: "URL not found" });
