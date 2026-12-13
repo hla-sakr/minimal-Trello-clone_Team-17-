@@ -29,14 +29,16 @@ export async function updateMe(req, res) {
   const user = await User.findById(req.user._id).select("+passwordHash");
 
   if (password !== undefined) {
+    // 1) Prove they know the old password FIRST
+    if (typeof currentPassword !== "string" ||
+      !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      return res.status(400).json({ success: false, message: "Current password is incorrect" });
+    }
+
+    // 2) Only then check the new password's rules
     const pwError = passwordError(password);
     if (pwError) return res.status(400).json({ success: false, message: pwError });
 
-    //Must prove they know the old password
-    if (typeof currentPassword !== "string" ||
-        !(await bcrypt.compare(currentPassword, user.passwordHash))) {
-      return res.status(400).json({ success: false, message: "Current password is incorrect" });
-    }
     user.passwordHash = await bcrypt.hash(password, 10);
   }
 

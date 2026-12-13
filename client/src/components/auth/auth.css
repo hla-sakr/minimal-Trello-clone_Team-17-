@@ -1,0 +1,261 @@
+.auth-page {
+  position: relative;
+  overflow: hidden;
+  /* images never cause scrollbars */
+  min-height: 100vh;
+  background: #FAFBFC;
+  /* the light grey-blue of real Trello */
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+/* the two illustrations, pinned to the bottom corners */
+.auth-page::before,
+.auth-page::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: clamp(220px, 22vw, 420px);
+  aspect-ratio: 550 / 520;
+  /* same ratio as the SVG viewBox */
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: contain;
+  pointer-events: none;
+  /* clicks pass through */
+}
+
+.auth-page::before {
+  left: 0;
+  background-image: url("/trello-left.svg");
+}
+
+.auth-page::after {
+  right: 0;
+  background-image: url("/trello-right.svg");
+}
+
+/* too narrow: the card would overlap the art, so hide it */
+@media (max-width: 1000px) {
+
+  .auth-page::before,
+  .auth-page::after {
+    display: none;
+  }
+}
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  /* card stays above the illustrations */
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  padding: 32px 40px;
+  border-radius: 3px;
+  box-shadow: 0 0 10px #00000026;
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-title {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: #172B4D;
+  margin: 0 0 16px;
+}
+
+.auth-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #44546F;
+  margin: 12px 0 4px;
+}
+
+.req {
+  color: #C9372C;
+  margin-left: 2px;
+}
+
+.auth-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #8590A2;
+  border-radius: 3px;
+  background: #fff;
+  color: #172B4D;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: #1868DB;
+  box-shadow: 0 0 0 1px #1868DB;
+}
+
+.btn-primary {
+  width: 100%;
+  height: 40px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 3px;
+  background: #1868DB;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1558BC;
+}
+
+/* Remember me */
+.auth-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  font-size: 14px;
+  color: #44546F;
+}
+
+.auth-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.info-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #8270DB;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: italic;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+}
+
+/* Step 2: the email recap */
+.auth-email-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #F1F2F4;
+  border-radius: 3px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.auth-email-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: #0C66E4;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Social buttons */
+.auth-section-title {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #44546F;
+  margin: 24px 0 12px;
+}
+
+.btn-social {
+  width: 100%;
+  height: 40px;
+  margin-bottom: 16px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #8590A2;
+  border-radius: 3px;
+  font: inherit;
+  font-weight: 700;
+  color: #172B4D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-social:hover:not(:disabled) {
+  background: #F1F2F4;
+  cursor: pointer;
+}
+
+.btn-social:disabled {
+  cursor: not-allowed;
+  color: #172B4D;
+}
+
+.btn-social:last-of-type {
+  margin-bottom: 0;
+}
+
+/* Bottom links */
+.auth-links {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 14px;
+  color: #44546F;
+}
+
+.auth-links a {
+  color: #0C66E4;
+  text-decoration: underline;
+}
+
+.auth-links a.purple {
+  color: #6E5DC6;
+}
+
+.auth-links .dot {
+  margin: 0 8px;
+}
+
+.btn-primary:disabled {
+  background: #091E4224;
+  color: #8590A2;
+  cursor: not-allowed;
+}
+
+
+.auth-error {
+  background: #FFEDEB;
+  color: #AE2E24;
+  border-radius: 3px;
+  padding: 8px 12px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.auth-links a:hover {
+  text-decoration: underline;
+}
