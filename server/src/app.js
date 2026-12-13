@@ -9,8 +9,6 @@ import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
 
-import { emitToBoard } from "./sockets/index.js";
-
 //Creates an Express application instance
 import listRoutes from "./routes/listRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
