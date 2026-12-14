@@ -5,6 +5,9 @@ import User from "../models/User.js"; //Imports the User model we defined in mod
 import generateToken from "../utils/token.js";//Imports the function responsible for generating JWT tokens
 import { isEmail, passwordError } from "../utils/Email&Pass_validators.js"; //Imports the functions responsible for validating email and password
 import cleanUser from "../utils/CleanUser.js";//Imports the function responsible for cleaning the user object before sending it to the frontend
+import { OAuth2Client } from "google-auth-library"; //Imports the Google OAuth2 client library for verifying Google ID tokens
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 /**
  * req contains information sent by the frontend.
@@ -19,7 +22,7 @@ export async function register(req, res) {
   if (!name || !email || !password) {
     return res.status(400).json({ success: false, message: "Name, email and password cannot be empty" });
   }
-  
+
   //checks if the "name" is a string, not empty, and does not exceed 50 characters
   if (typeof name !== "string" || !name.trim() || name.length > 50)
     return res.status(400).json({ success: false, message: "Name is required (max 50 characters)" });
@@ -71,7 +74,7 @@ export async function login(req, res) {
 
   //!user -> Did we find a user with this email?
   //!(await bcrypt.compare(password, user.passwordHash)) -> If the user exists, compare the entered password against the stored hash.
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  if (!user || !user.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
     return res.status(400).json({ success: false, message: "Invalid email or password" });
   }
 
@@ -99,5 +102,54 @@ export async function getMe(req, res) {
   res.json({
     success: true,
     data: cleanUser(req.user)
+  });
+}
+
+
+export async function googleLogin(req, res) {
+  const { credential } = req.body || {};
+  if (!credential) {
+    return res.status(400).json({ success: false, message: "Google credential is required" });
+  }
+
+  // 1. Ask Google to verify the token
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID, //token must be made for OUR app
+    });
+    payload = ticket.getPayload();
+  } catch {
+    return res.status(401).json({ success: false, message: "Invalid Google token" });
+  }
+
+  if (!payload.email_verified) {
+    return res.status(400).json({ success: false, message: "Google email is not verified" });
+  }
+
+  // 2. Find the user, or create one
+  const email = payload.email.toLowerCase();
+  let user = await User.findOne({ email });
+
+  if (!user) {
+    user = await User.create({
+      name: (payload.name || email).slice(0, 50),
+      email,
+      avatar: payload.picture || "",
+      googleId: payload.sub, // Google's unique id for this person
+    });
+  } else if (!user.googleId) {
+    user.googleId = payload.sub; // same email already registered: link accounts
+    await user.save();
+  }
+
+  // 3. Same response as normal login
+  res.json({
+    success: true,
+    data: { 
+      user: cleanUser(user), 
+      token: generateToken(user._id) 
+    },
   });
 }

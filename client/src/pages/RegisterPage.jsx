@@ -25,7 +25,7 @@ export default function RegisterPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     const pwError = checkPassword(password);
-    if (pwError) 
+    if (pwError)
       return setError(pwError);
 
     setError("");
@@ -61,7 +61,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      <SocialButtons heading="Or sign up with:" />
+      <SocialButtons heading="Or sign up with:" onError={setError} />
 
       <div className="auth-links">
         <Link to="/login">Already have an account? Log in</Link>

@@ -1,17 +1,22 @@
-// client/src/main.jsx
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import "./index.css";
-import App from "./App.jsx";
-import AuthProvider from "./context/AuthProvider.jsx";
+//entry point of your React application
+
+import { StrictMode } from "react"; //A React development tool that helps detect potential problems in your components.
+import { createRoot } from "react-dom/client"; 
+import { BrowserRouter } from "react-router-dom";//enables navigation between pages without reloading the entire website
+import "./index.css"; //Global styling for the application
+import App from "./App.jsx"; //Main application component containing the application structure and routes
+import AuthProvider from "./context/AuthProvider.jsx"; //Manages authentication state globally
+
+import { GoogleOAuthProvider } from '@react-oauth/google'
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+      <BrowserRouter>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </BrowserRouter>
+    </GoogleOAuthProvider>
   </StrictMode>
 );

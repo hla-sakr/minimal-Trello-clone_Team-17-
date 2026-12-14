@@ -2,11 +2,12 @@
 
 import { Router } from "express";
 //Imports the controller functions
-import { register, login, getMe, checkEmail } from "../controllers/authController.js";
+import { register, login, getMe, googleLogin, checkEmail } from "../controllers/authController.js";
 //Imports our authentication middleware
 import { auth } from "../middleware/authToken.js";
 //Imports the rate limiter middleware for login attempts
 import { loginLimiter, emailCheckLimiter } from "../middleware/rateLimiter.js"; //Imports the rate limiter middleware for login attempts
+
 
 //Creates a new Express router instance
 const router = Router();
@@ -22,5 +23,7 @@ router.post("/login", loginLimiter, login);
 router.get("/me", auth, getMe);
 
 router.post("/check-email", emailCheckLimiter, checkEmail);
+
+router.post("/google", googleLogin);
 
 export default router;

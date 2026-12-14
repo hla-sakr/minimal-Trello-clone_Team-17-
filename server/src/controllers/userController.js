@@ -29,9 +29,12 @@ export async function updateMe(req, res) {
   const user = await User.findById(req.user._id).select("+passwordHash");
 
   if (password !== undefined) {
+
+    if (!user.passwordHash) {
+      return res.status(400).json({ success: false, message: "Google accounts have no password" });
+    }
     // 1) Prove they know the old password FIRST
-    if (typeof currentPassword !== "string" ||
-      !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    if (typeof currentPassword !== "string" || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
       return res.status(400).json({ success: false, message: "Current password is incorrect" });
     }
 

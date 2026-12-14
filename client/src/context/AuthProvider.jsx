@@ -47,6 +47,12 @@ export default function AuthProvider({ children }) {
         navigate("/login", { replace: true });
     }
 
+    async function googleLogin(credential) {
+        const res = await api.post("/auth/google", { credential });
+        setToken(res.data.data.token, true);
+        setUser(res.data.data.user);
+    }
+
     return (
         // The Provider makes the information available to its children.
         // value specifies what information is shared.
@@ -56,7 +62,7 @@ export default function AuthProvider({ children }) {
         //  1. user state 2. setUser function 3.loading state 3.login 4.register 5.logout functions. 
         // This allows any component that consumes this context to access these values and functions.
         <AuthContext.Provider
-            value={{ user, setUser, loading, login, register, logout }}
+            value={{ user, setUser, loading, login, register, googleLogin, logout }}
         >
             {children}
         </AuthContext.Provider>
