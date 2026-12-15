@@ -7,6 +7,7 @@ import { isEmail, passwordError } from "../utils/Email&Pass_validators.js"; //Im
 import cleanUser from "../utils/CleanUser.js";//Imports the function responsible for cleaning the user object before sending it to the frontend
 import { OAuth2Client } from "google-auth-library"; //Imports the Google OAuth2 client library for verifying Google ID tokens
 
+//creates a Google OAuth client
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 /**
@@ -107,18 +108,26 @@ export async function getMe(req, res) {
 
 
 export async function googleLogin(req, res) {
+
+  //credential is the token sent by the frontend after the user logs in with Google
   const { credential } = req.body || {};
   if (!credential) {
-    return res.status(400).json({ success: false, message: "Google credential is required" });
+    return res.status(400).json({
+      success: false,
+      message: "Google credential is required"
+    });
   }
 
   // 1. Ask Google to verify the token
   let payload;
   try {
+    //asks Google's authentication library to verify the token
+    //If verification succeeds, Google returns a ticket object
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
       audience: process.env.GOOGLE_CLIENT_ID, //token must be made for OUR app
     });
+    //Extracts the information contained in the verified ID token
     payload = ticket.getPayload();
   } catch {
     return res.status(401).json({ success: false, message: "Invalid Google token" });
@@ -132,24 +141,43 @@ export async function googleLogin(req, res) {
   const email = payload.email.toLowerCase();
   let user = await User.findOne({ email });
 
+  // Step 4: If no account exists, create a new Google account
   if (!user) {
     user = await User.create({
+      //Keeps only the first 50 characters Why? Because your User schema limits names to 50 characters
       name: (payload.name || email).slice(0, 50),
       email,
       avatar: payload.picture || "",
       googleId: payload.sub, // Google's unique id for this person
     });
-  } else if (!user.googleId) {
-    user.googleId = payload.sub; // same email already registered: link accounts
-    await user.save();
   }
+    // Step 5: If the account is already linked to Google
+    // make sure it is the SAME Google account.
+  else if (user.googleId) {
+      if (user.googleId !== payload.sub) {
+        return res.status(401).json({
+          success: false,
+          message: "This account is linked to a different Google account",
+        });
+      }
+    }
+    // Step 6: If the account exists but has no googleId,
+    // do NOT link it automatically.
+    else {
+      return res.status(409).json({
+        success: false,
+        message:
+          "An account with this email already exists. Log in with your password.",
+      });
+    }
 
-  // 3. Same response as normal login
-  res.json({
-    success: true,
-    data: { 
-      user: cleanUser(user), 
-      token: generateToken(user._id) 
-    },
-  });
-}
+
+    // 3. Same response as normal login
+    res.json({
+      success: true,
+      data: {
+        user: cleanUser(user),
+        token: generateToken(user._id)
+      },
+    });
+  }

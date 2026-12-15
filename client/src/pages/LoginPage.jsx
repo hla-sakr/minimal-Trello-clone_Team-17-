@@ -1,8 +1,16 @@
 import { useState } from "react";
+//Link:	Navigates to another page without reloading
+//useNavigate:  Allows programmatic navigation to different routes in the application
 import { Link, useNavigate } from "react-router-dom";
+
+//api to make requests to checkemail function/endpoint in backend
 import api from "../api/axios";
+
+//components used
 import AuthCard from "../components/auth/AuthCard";
 import SocialButtons from "../components/auth/SocialButtons";
+
+//Accesses login authentication function from AuthContex
 import useAuth from "../hooks/useAuth";
 import getErrorMessage from "../utils/getErrorMessage";
 

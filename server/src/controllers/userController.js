@@ -30,6 +30,7 @@ export async function updateMe(req, res) {
 
   if (password !== undefined) {
 
+    //if the user sign up with Google they don't have a password so they can't change it
     if (!user.passwordHash) {
       return res.status(400).json({ success: false, message: "Google accounts have no password" });
     }

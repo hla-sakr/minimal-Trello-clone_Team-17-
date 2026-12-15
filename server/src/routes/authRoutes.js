@@ -22,8 +22,10 @@ router.post("/login", loginLimiter, login);
 //execute the auth middleware first, then the getMe controller
 router.get("/me", auth, getMe);
 
+//check email for login process
 router.post("/check-email", emailCheckLimiter, checkEmail);
 
+//sign up with google
 router.post("/google", googleLogin);
 
 export default router;
