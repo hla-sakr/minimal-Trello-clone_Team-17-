@@ -103,6 +103,7 @@ export const updateComment = async (req, res) => {
 
 // Update the comment's text and save it to the database
   comment.text = text;
+  comment.edited = true;      // new line
   await comment.save();
   await comment.populate("author", "name avatar");
 
@@ -136,7 +137,7 @@ export const deleteComment = async (req, res) => {
 
   await comment.deleteOne();
 
-  emitToBoard(comment.board, "comment:deleted", { id, cardId: comment.card });
+  emitToBoard(comment.board, "comment:deleted", { id, card: comment.card });
 
   return res.json({ success: true, data: { id } });
 };

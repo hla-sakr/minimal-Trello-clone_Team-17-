@@ -7,6 +7,7 @@ const commentSchema = new Schema(
     board: { type: Schema.Types.ObjectId, ref: "Board", required: true },
     author: { type: Schema.Types.ObjectId, ref: "User", required: true },
     text: { type: String, required: true, trim: true },
+    edited: { type: Boolean, default: false },
     likes: [{ type: Schema.Types.ObjectId, ref: "User" }],
   },
   { timestamps: true } // adds createdAt and updatedAt automatically
