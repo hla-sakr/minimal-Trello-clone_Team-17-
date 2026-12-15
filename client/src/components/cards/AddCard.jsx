@@ -2,14 +2,14 @@ import { useState } from "react";
 import { createCard } from "../../api/cards";
 import "./cards.css";
 
-export default function AddCard({ listId, token, onCardAdded }) {
+export default function AddCard({ listId, onCardAdded }) {
     const [title, setTitle] = useState("");
 
     async function handleAdd() {
         if (!title.trim()) return;
 
         try {
-            const card = await createCard(listId, title, token);
+            const card = await createCard(listId, title);
             onCardAdded(card);
             setTitle("");
         } catch (error) {
