@@ -1,32 +1,59 @@
 import axios from "axios";
 
 export async function summarizeText(text) {
+    const key = process.env.GEMINI_API_KEY;
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-  const key = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    if (!key) {
+        console.error("GEMINI_API_KEY is missing!");
+        return null;
+    }
 
-  if (!key) return null;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    try {
+        const response = await axios.post(
+            url,
+            {
+                contents: [
+                    {
+                        parts: [
+                            {
+                                text: "Summarize these comments in 3-5 short sentences:\n\n" + text
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                headers: {
+                    "x-goog-api-key": key
+                },
+                timeout: 15000
+            }
+        );
 
-  const response = await axios.post(
-      url,
-      {
-        contents: [
-          { parts: [{ text: "Summarize these comments in 3-5 short sentences:\n\n" + text }] },
-        ],
-      },
-      {
-        headers: { "x-goog-api-key": key },
-        timeout: 15000, // give up after 15 seconds
-      }
-    )
-    .catch(() => null);
+        const summary = response.data.candidates?.[0]?.content?.parts
+            ?.map(part => part.text || "")
+            .join("")
+            .trim();
 
-  if (!response) return null;
+        if (!summary) {
+            console.error("Gemini returned no summary:", response.data);
+            return null;
+        }
 
-  const summary = response.data.candidates?.[0]?.content?.parts?.[0]?.text;
-  return summary || null;
+        return summary;
+
+    } catch (error) {
+        console.error("Gemini API error:");
+
+        console.error("Message:", error.message);
+        console.error("Status:", error.response?.status);
+        console.error("Details:", error.response?.data);
+
+        return null;
+    }
 }
 
 //--------------------------------------------------------------------------------------------------------------
