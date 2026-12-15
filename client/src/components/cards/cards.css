@@ -1,33 +1,65 @@
+
 /* Card Tile */
 
 .card-tile {
+    display: block;
     width: 100%;
-    background: white;
+    background: #ffffff;
     color: #172b4d;
     border: 2px solid transparent;
-    border-radius: 8px;
-    padding: 10px;
-    margin-bottom: 8px;
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 9px;
     text-align: left;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
     cursor: pointer;
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(9, 30, 66, 0.15);
+    transition: 0.2s ease;
 }
 
 .card-tile:hover {
+    background: #f8faff;
     border-color: #579dff;
+    box-shadow: 0 3px 7px rgba(9, 30, 66, 0.18);
+    transform: translateY(-2px);
 }
 
+/* Card Form */
 
 .card-form {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
+    margin-top: 10px;
 }
 
 .card-form input,
 .card-form textarea {
-    padding: 10px;
-    border: 1px solid #ccc;
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #dfe1e6;
     border-radius: 8px;
+    background: white;
+    color: #172b4d;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: 0.2s;
+}
+
+.card-form input:focus,
+.card-form textarea:focus {
+    border-color: #0c66e4;
+    box-shadow: 0 0 0 2px rgba(12, 102, 228, 0.12);
+}
+
+.card-form textarea {
+    min-height: 100px;
+    resize: vertical;
 }
 
 .card-form button {
@@ -35,43 +67,49 @@
     color: white;
     border: none;
     border-radius: 8px;
-    padding: 10px;
+    padding: 11px;
     cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
 }
 
+.card-form button:hover {
+    background: #0055cc;
+}
+
+/* Delete Card */
+
 .delete-card {
+    display: block;
     background: #dc2626;
     color: white;
     border: none;
     border-radius: 8px;
-    padding: 10px;
+    padding: 10px 15px;
+    margin-top: 12px;
     cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
 }
 
-/* .card-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 99;
+.delete-card:hover {
+    background: #b91c1c;
 }
 
-.card-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 500px;
-    max-width: 95vw;
-    max-height: 85vh;
-    overflow-y: auto;
-    background: white;
-    color: #172b4d;
-    border-radius: 8px;
-    padding: 16px;
-    z-index: 100;
-} */
+/* Card Buttons */
 
-/* .comment-section { margin: 16px 0; }
-.comment-section textarea { width: 100%; padding: 8px; margin-bottom: 8px; box-sizing: border-box; }
-.comment-summary { background: #f1f2f4; padding: 8px; border-radius: 8px; }
-.comment { border-top: 1px solid #ddd; padding: 8px 0; } */
+.card-form button:active,
+.delete-card:active {
+    transform: scale(0.98);
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .card-tile {
+        padding: 10px;
+        font-size: 13px;
+    }
+}
