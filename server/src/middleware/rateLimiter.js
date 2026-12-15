@@ -1,4 +1,4 @@
-/*To control how many attempts for user to enter a wrong password*/
+/*To control how many attempts for user to enter a wrong password or wrong email*/
 
 import rateLimit from "express-rate-limit";
 

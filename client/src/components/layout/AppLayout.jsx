@@ -10,3 +10,7 @@ export default function AppLayout() {
         </>
     );
 }
+
+// Outlet is provided by React Router.
+
+// It means: render the currently selected child page here
