@@ -1,156 +1,187 @@
-/* Comments and activity panel, styled after the Trello dark card.
-   Colors were sampled from the screenshot. This only styles the right-hand
-   panel; the card modal around it belongs to the card component.
-   The panel itself is #303134 (set by the modal / wrapper); the inputs and
-   comment bubbles are DARKER than the panel (#242528), like in Trello. */
+/* Comment Section (shown inside the card modal) */
 
-.cs {
-  --panel: #303134;
-  --field: #242528;      /* comment box + comment bubbles */
-  --border: #46474b;
-  --text: #b2b3b6;
-  --text-strong: #e2e3e5;
-  --muted: #96979b;
-  --blue: #659bef;
-  --avatar: #0c59d6;
-  --danger: #f87168;
-
-  color: var(--text);
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+.comments {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #dfe1e6;
 }
 
-/* ---------- header: icon + title on the left, button on the right ---------- */
-.cs-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.cs-header svg { flex: none; color: var(--text); }
-.cs h3 {
-  flex: 1;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-strong);
+.comments-title {
+    margin: 0 0 14px;
+    color: #172b4d;
+    font-size: 16px;
+    font-weight: 600;
 }
 
-/* ---------- buttons ---------- */
-.cs-btn {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 6px 12px;
-  margin: 8px 8px 0 0;
-  background: transparent;
-  color: var(--text-strong);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.cs-btn:hover { background: #3a3b3f; }
-.cs-btn:disabled { opacity: .5; cursor: not-allowed; }
-.cs-header .cs-btn { margin: 0; }          /* "Summarize" = Trello's "Show details" */
-.cs-save { background: var(--blue); border-color: var(--blue); color: #14171a; }
-.cs-save:hover { background: #8db5f4; }
-.cs button:focus-visible,
-.cs textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* Composer */
 
-/* ---------- "Write a comment..." box ----------
-   Looks like a one-line field and grows when you click into it. */
-.cs-input {
-  display: block;
-  width: 100%;
-  height: 38px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--text-strong);
-  font: inherit;
-  resize: none;
-}
-.cs-input::placeholder { color: var(--text); }
-.cs-input:focus { height: 84px; }
-
-.cs-error { margin: 12px 0 0; color: var(--danger); }
-
-/* ---------- AI summary ---------- */
-.cs-summary {
-  margin-bottom: 16px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--field);
-  border: 1px solid var(--blue);
-  color: var(--text-strong);
-}
-.cs-summary p { margin: 4px 0 8px; white-space: pre-wrap; }
-
-/* ---------- one comment ---------- */
-.cs-item { display: flex; gap: 12px; margin-top: 20px; }
-.cs-body { flex: 1; min-width: 0; }
-.cs-body strong { color: var(--text-strong); font-weight: 700; }
-.cs-time { margin-left: 6px; font-size: 12px; color: var(--muted); }
-
-.cs-avatar {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--avatar);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
+.comment-composer,
+.comment-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
 }
 
-.cs-bubble {
-  margin-top: 6px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--field);
-  color: var(--text-strong);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.comment-composer {
+    margin-bottom: 18px;
 }
 
-/* ---------- under a comment: reaction pill, Edit • Delete ---------- */
-.cs-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--text);
+.comment-placeholder {
+    flex: 1;
+    padding: 10px 12px;
+    background: #ffffff;
+    color: #44546f;
+    border: 1px solid #dfe1e6;
+    border-radius: 8px;
+    box-shadow: 0 1px 1px rgba(9, 30, 66, 0.15);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
 }
-.cs-like {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--field);
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.cs-like:hover { background: #1c1d1f; }
-.cs-like.on { border-color: var(--blue); color: var(--blue); }  /* you liked it */
 
-.cs-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+.comment-placeholder:hover {
+    background: #f8faff;
 }
-.cs-link:hover { color: var(--text-strong); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .cs-input, .cs-btn, .cs-like { transition: background-color .12s, height .12s; }
+.comment-form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.comment-form textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px 12px;
+    background: #ffffff;
+    color: #172b4d;
+    border: 1px solid #dfe1e6;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+    transition: 0.2s;
+}
+
+.comment-form textarea:focus {
+    border-color: #0c66e4;
+    box-shadow: 0 0 0 2px rgba(12, 102, 228, 0.12);
+}
+
+.comment-form-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.comment-save,
+.comment-cancel {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.comment-save {
+    background: #0c66e4;
+    color: #ffffff;
+}
+
+.comment-save:hover:not(:disabled) {
+    background: #0055cc;
+}
+
+.comment-save:disabled {
+    background: #dfe1e6;
+    color: #8590a2;
+    cursor: not-allowed;
+}
+
+.comment-cancel {
+    background: transparent;
+    color: #172b4d;
+}
+
+.comment-cancel:hover {
+    background: #dfe1e6;
+}
+
+/* Comment List */
+
+.comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: #172b4d;
+    font-size: 14px;
+}
+
+.comment-meta span {
+    color: #626f86;
+    font-size: 12px;
+}
+
+.comment-text {
+    margin: 0;
+    padding: 9px 12px;
+    background: #ffffff;
+    color: #172b4d;
+    border-radius: 8px;
+    box-shadow: 0 1px 1px rgba(9, 30, 66, 0.15);
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.comment-delete {
+    margin-top: 4px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #626f86;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.comment-delete:hover {
+    color: #c9372c;
+}
+
+/* States */
+
+.comment-empty {
+    margin: 0;
+    color: #626f86;
+    font-size: 13px;
+}
+
+.comment-error {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    background: #ffebe6;
+    color: #ae2e24;
+    border-radius: 8px;
+    font-size: 13px;
 }
