@@ -1,214 +1,303 @@
+
 import { useEffect, useState } from "react";
 
-import { getComments, addComment, deleteComment } from "../../api/comments";
-import { getSocket } from "../../api/socket";
+import {
+    addComment,
+    getComments,
+    updateComment,
+    deleteComment,
+    toggleLike,
+    summarizeComments
+} from "../../api/comments";
+
 import useAuth from "../../hooks/useAuth";
-import getErrorMessage from "../../utils/getErrorMessage";
-import UserAvatar from "../common/UserAvatar";
-import "./comments.css";
 
-const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-const TIME_UNITS = [
-    ["day", 86400],
-    ["hour", 3600],
-    ["minute", 60],
-];
+import CommentItem from "./CommentItem";
+import CommentForm from "./CommentForm";
+import CommentSummary from "./CommentSummary";
+import DeleteCommentModal from "./DeleteCommentModal";
 
-function timeAgo(date) {
-    const seconds = Math.round((new Date(date) - Date.now()) / 1000);
+import "./comments_section.css";
 
-    if (Math.abs(seconds) >= 7 * 86400) {
-        return new Date(date).toLocaleDateString();
-    }
-
-    for (const [unit, size] of TIME_UNITS) {
-        if (Math.abs(seconds) >= size) {
-            return relativeTime.format(Math.round(seconds / size), unit);
-        }
-    }
-    return "just now";
-}
-
-// The same comment can arrive twice (API response + socket event)
-function addUnique(comments, comment) {
-    return comments.some((c) => c._id === comment._id)
-        ? comments
-        : [comment, ...comments];
-}
-
-export default function CommentSection({ cardId }) {
+export default function Comments({ cardId, token }) {
     const { user } = useAuth();
 
+    // States
     const [comments, setComments] = useState([]);
-    const [loading, setLoading] = useState(true);
     const [text, setText] = useState("");
-    const [isWriting, setIsWriting] = useState(false);
-    const [saving, setSaving] = useState(false);
+
+    const [editingId, setEditingId] = useState(null);
+    const [editText, setEditText] = useState("");
+
+    const [summary, setSummary] = useState("");
+
+    const [loading, setLoading] = useState(true);
+    const [sending, setSending] = useState(false);
+    const [summarizing, setSummarizing] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+
     const [error, setError] = useState("");
 
-    // Load the comments of this card
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [commentToDelete, setCommentToDelete] = useState(null);
+
+    // Load comments
     useEffect(() => {
-        let cancelled = false;
+        async function loadComments() {
+            try {
+                setLoading(true);
+                setError("");
 
-        getComments(cardId)
-            .then((data) => {
-                if (!cancelled) setComments(data);
-            })
-            .catch((err) => {
-                if (!cancelled) setError(getErrorMessage(err));
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [cardId]);
-
-    // Live updates from other members (BoardPage already joined the board room)
-    useEffect(() => {
-        const socket = getSocket();
-
-        const onCreated = (comment) => {
-            if (comment.card === cardId) {
-                setComments((prev) => addUnique(prev, comment));
+                const data = await getComments(cardId, token);
+                setComments(data || []);
+            } catch (err) {
+                setError(
+                    err.response?.data?.message || err.message
+                );
+            } finally {
+                setLoading(false);
             }
-        };
+        }
 
-        const onDeleted = (deleted) => {
-            if (deleted.card === cardId) {
-                setComments((prev) => prev.filter((c) => c._id !== deleted._id));
-            }
-        };
+        if (cardId && token) {
+            loadComments();
+        }
+    }, [cardId, token]);
 
-        socket.on("comment:created", onCreated);
-        socket.on("comment:deleted", onDeleted);
-
-        return () => {
-            socket.off("comment:created", onCreated);
-            socket.off("comment:deleted", onDeleted);
-        };
-    }, [cardId]);
-
-    function closeComposer() {
-        setText("");
-        setIsWriting(false);
-    }
-
+    // Add comment
     async function handleSubmit(e) {
         e.preventDefault();
 
-        const trimmed = text.trim();
-        if (!trimmed) return;
+        if (!text.trim()) return;
 
         try {
-            setSaving(true);
-            const comment = await addComment(cardId, trimmed);
-            setComments((prev) => addUnique(prev, comment));
-            closeComposer();
+            setSending(true);
             setError("");
+
+            const newComment = await addComment(
+                cardId,
+                text.trim(),
+                token
+            );
+
+            setComments(prev => [...prev, newComment]);
+            setText("");
         } catch (err) {
-            setError(getErrorMessage(err));
+            setError(
+                err.response?.data?.message || err.message
+            );
         } finally {
-            setSaving(false);
+            setSending(false);
         }
     }
 
-    async function handleDelete(commentId) {
-        if (!window.confirm("Delete this comment?")) return;
+    // Start editing
+    function startEditing(comment) {
+        setEditingId(comment._id);
+        setEditText(comment.text);
+    }
+
+    // Save edited comment
+    async function handleEdit(commentId) {
+        if (!editText.trim()) return;
 
         try {
-            await deleteComment(commentId);
-            setComments((prev) => prev.filter((c) => c._id !== commentId));
             setError("");
+
+            const updatedComment = await updateComment(
+                commentId,
+                editText.trim(),
+                token
+            );
+
+            setComments(prev =>
+                prev.map(comment =>
+                    comment._id === commentId
+                        ? updatedComment
+                        : comment
+                )
+            );
+
+            setEditingId(null);
+            setEditText("");
         } catch (err) {
-            setError(getErrorMessage(err));
+            setError(
+                err.response?.data?.message || err.message
+            );
+        }
+    }
+
+    // Open delete modal
+    function handleDelete(comment) {
+        setCommentToDelete(comment);
+        setShowDeleteModal(true);
+    }
+
+    // Confirm deletion
+    async function confirmDelete() {
+        if (!commentToDelete || deleting) return;
+
+        try {
+            setDeleting(true);
+            setError("");
+
+            await deleteComment(commentToDelete._id, token);
+
+            setComments(prev =>
+                prev.filter(
+                    comment => comment._id !== commentToDelete._id
+                )
+            );
+
+            setShowDeleteModal(false);
+            setCommentToDelete(null);
+        } catch (err) {
+            setError(
+                err.response?.data?.message || err.message
+            );
+        } finally {
+            setDeleting(false);
+        }
+    }
+
+    // Cancel deletion
+    function cancelDelete() {
+        if (deleting) return;
+
+        setShowDeleteModal(false);
+        setCommentToDelete(null);
+    }
+
+    // Like or unlike
+    async function handleLike(commentId) {
+        try {
+            setError("");
+
+            const updatedComment = await toggleLike(
+                commentId,
+                token
+            );
+
+            setComments(prev =>
+                prev.map(comment =>
+                    comment._id === commentId
+                        ? updatedComment
+                        : comment
+                )
+            );
+        } catch (err) {
+            setError(
+                err.response?.data?.message || err.message
+            );
+        }
+    }
+
+    // Check comment ownership
+    function isMyComment(comment) {
+        const authorId = comment.author?._id || comment.author;
+
+        return (
+            user?._id &&
+            String(authorId) === String(user._id)
+        );
+    }
+
+    // Check if current user liked comment
+    function hasLiked(comment) {
+        return comment.likes?.some(like => {
+            const likeId = like?._id || like;
+
+            return String(likeId) === String(user?._id);
+        }) || false;
+    }
+
+    // Generate AI summary
+    async function handleSummarize() {
+        try {
+            setSummarizing(true);
+            setError("");
+            setSummary("");
+
+            const result = await summarizeComments(cardId, token);
+            setSummary(result);
+        } catch (err) {
+            setError(
+                err.response?.data?.message || err.message
+            );
+        } finally {
+            setSummarizing(false);
         }
     }
 
     return (
-        <section className="comments">
-            <h3 className="comments-title">Activity</h3>
+        <div className="comments-section">
 
-            <div className="comment-composer">
-                <UserAvatar user={user} size={32} />
-
-                {isWriting ? (
-                    <form className="comment-form" onSubmit={handleSubmit}>
-                        <textarea
-                            value={text}
-                            onChange={(e) => setText(e.target.value)}
-                            placeholder="Write a comment..."
-                            autoFocus
-                        />
-
-                        <div className="comment-form-actions">
-                            <button
-                                type="submit"
-                                className="comment-save"
-                                disabled={saving || !text.trim()}
-                            >
-                                {saving ? "Saving..." : "Save"}
-                            </button>
-
-                            <button
-                                type="button"
-                                className="comment-cancel"
-                                onClick={closeComposer}
-                            >
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                ) : (
-                    <button
-                        type="button"
-                        className="comment-placeholder"
-                        onClick={() => setIsWriting(true)}
-                    >
-                        Write a comment...
-                    </button>
-                )}
+            {/* Heading */}
+            <div className="comments-heading">
+                <h3>Comments</h3>
+                <span>{comments.length}</span>
             </div>
 
-            {error && <p className="comment-error">{error}</p>}
-            {loading && <p className="comment-empty">Loading comments...</p>}
+            {/* AI summary component */}
+            <CommentSummary
+                summary={summary}
+                summarizing={summarizing}
+                commentsCount={comments.length}
+                onSummarize={handleSummarize}
+            />
 
-            <ul className="comment-list">
-                {comments.map((comment) => {
-                    const isMine = comment.author?._id === user?._id;
+            {/* Add comment component */}
+            <CommentForm
+                text={text}
+                setText={setText}
+                onSubmit={handleSubmit}
+                sending={sending}
+            />
 
-                    return (
-                        <li key={comment._id} className="comment-item">
-                            <UserAvatar user={comment.author} size={32} />
-
-                            <div className="comment-body">
-                                <div className="comment-meta">
-                                    <strong>{comment.author?.name || "Deleted user"}</strong>
-                                    <span>{timeAgo(comment.createdAt)}</span>
-                                </div>
-
-                                <p className="comment-text">{comment.text}</p>
-
-                                {isMine && (
-                                    <button
-                                        type="button"
-                                        className="comment-delete"
-                                        onClick={() => handleDelete(comment._id)}
-                                    >
-                                        Delete
-                                    </button>
-                                )}
-                            </div>
-                        </li>
-                    );
-                })}
-            </ul>
-
-            {!loading && comments.length === 0 && (
-                <p className="comment-empty">No comments yet.</p>
+            {/* Error message */}
+            {error && (
+                <p className="comments-error">{error}</p>
             )}
-        </section>
+
+            {/* Comments list */}
+            {loading ? (
+                <p>Loading comments...</p>
+            ) : comments.length === 0 ? (
+                <p className="no-comments">No comments yet.</p>
+            ) : (
+                <div className="comments-list">
+
+                    {comments.map(comment => (
+                        <CommentItem
+                            key={comment._id}
+                            comment={comment}
+                            isMine={isMyComment(comment)}
+                            liked={hasLiked(comment)}
+                            isEditing={editingId === comment._id}
+                            editText={editText}
+                            setEditText={setEditText}
+                            onStartEdit={() => startEditing(comment)}
+                            onSaveEdit={() => handleEdit(comment._id)}
+                            onCancelEdit={() => {
+                                setEditingId(null);
+                                setEditText("");
+                            }}
+                            onLike={() => handleLike(comment._id)}
+                            onDelete={() => handleDelete(comment)}
+                        />
+                    ))}
+
+                </div>
+            )}
+
+            {/* Delete confirmation modal */}
+            <DeleteCommentModal
+                isOpen={showDeleteModal}
+                onCancel={cancelDelete}
+                onConfirm={confirmDelete}
+                deleting={deleting}
+            />
+
+        </div>
     );
 }

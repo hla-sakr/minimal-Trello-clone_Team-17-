@@ -104,8 +104,8 @@ export const updateComment = async (req, res) => {
 // Update the comment's text and save it to the database
   comment.text = text;
   comment.edited = true;      // new line
-  await comment.save();
-  await comment.populate("author", "name avatar");
+ await comment.populate("author", "name avatar");
+  await comment.populate("likes", "_id");
 
   emitToBoard(comment.board, "comment:updated", comment);
 
@@ -191,33 +191,47 @@ export const summarizeComments = async (req, res) => {
 
 //*------------------------------------- Like/Unlike a comment (// POST /api/comments/:id/like)------------------------------------------------
 
+
 export const likeToggle = async (req, res) => {
   const { id } = req.params;
 
   if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ success: false, message: "Invalid comment id" });
+    return res.status(400).json({
+      success: false,
+      message: "Invalid comment id"
+    });
   }
 
   const comment = await Comment.findById(id);
+
   if (!comment) {
-    return res.status(404).json({ success: false, message: "Comment not found" });
+    return res.status(404).json({
+      success: false,
+      message: "Comment not found"
+    });
   }
 
   await getBoardForMember(comment.board, req.user._id);
 
-  // did this user already like it?
-  const alreadyLiked = comment.likes.some((u) => u.equals(req.user._id));
+  const alreadyLiked = comment.likes.some(
+    (u) => u.equals(req.user._id)
+  );
 
   if (alreadyLiked) {
-    comment.likes.pull(req.user._id);   // already liked, so unlike
+    comment.likes.pull(req.user._id);
   } else {
-    comment.likes.push(req.user._id);   // not liked yet, so like
+    comment.likes.push(req.user._id);
   }
 
   await comment.save();
+
   await comment.populate("author", "name avatar");
+  await comment.populate("likes", "_id");
 
   emitToBoard(comment.board, "comment:updated", comment);
 
-  return res.json({ success: true, data: comment });
+  return res.json({
+    success: true,
+    data: comment
+  });
 };
