@@ -24,6 +24,12 @@ export async function deleteComment(commentId, token) {
     return res.data.data;
 }
 
+export async function updateComment(commentId, text, token) {
+    const res = await api.put(`/comments/${commentId}`,{ text },authConfig(token));
+    return res.data.data;
+}
+
+
 export async function toggleLike(commentId, token) {
     const res = await api.post(`/comments/${commentId}/like`, {}, authConfig(token));
     return res.data.data;
