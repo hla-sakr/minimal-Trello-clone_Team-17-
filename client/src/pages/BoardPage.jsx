@@ -4,6 +4,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
 
 import { getBoard } from "../api/boards";
+
+import CommentSection from "../components/comments/CommentSection";
+
 import {
     getLists,
     createList,
@@ -520,6 +523,11 @@ export default function BoardPage() {
                             card={selectedCard}
                             token={token}
                             onCardUpdated={handleCardUpdated}
+                        />
+                        
+                        <CommentSection
+                            key={selectedCard._id}
+                            cardId={selectedCard._id}
                         />
 
                         <DeleteCard
