@@ -2,9 +2,7 @@ import { Router } from "express";
 import { auth } from "../middleware/authToken.js";
 import { requireBoardMember } from "../middleware/boardAccess.js";
 import {
-    createLabel, updateLabel, deleteLabel,
-    addCardMember, removeCardMember, setDueDate, // add and remove were missing from the import statement
-    addCardLabel, removeCardLabel
+    createLabel, updateLabel, deleteLabel, addCardMember, removeCardMember, setDueDate, addCardLabel, removeCardLabel
 } from "../controllers/cardDetailsController.js";
 const router = Router();
 
@@ -20,4 +18,5 @@ router.delete("/cards/:id/members/:userId", auth, removeCardMember);
 router.put("/cards/:id/due", auth, setDueDate);
 router.post("/cards/:id/labels/:labelId", auth, addCardLabel);
 router.delete("/cards/:id/labels/:labelId", auth, removeCardLabel);
+
 export default router;
