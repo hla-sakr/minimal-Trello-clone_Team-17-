@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { updateCard } from "../../api/cards";
 import "./cards.css";
 
-export default function EditCard({ card, token, onCardUpdated }) {
+export default function EditCard({ card, onCardUpdated }) {
     const [title, setTitle] = useState(card.title);
     const [description, setDescription] = useState(card.description || "");
     const [loading, setLoading] = useState(false);
@@ -22,14 +21,10 @@ export default function EditCard({ card, token, onCardUpdated }) {
         try {
             setLoading(true);
 
-            const updatedCard = await updateCard(
-                card._id,
-                {
-                    title: title.trim(),
-                    description
-                },
-                token
-            );
+            const updatedCard = await updateCard(card._id, {
+                title: title.trim(),
+                description
+            });
 
             onCardUpdated(updatedCard);
             alert("Card updated successfully");
