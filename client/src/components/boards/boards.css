@@ -1,3 +1,12 @@
+/* Member(2) - Hla: every class starts with boards- so it never clashes with other members' styles */
+
+.boards-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px;
+    color: #172b4d;
+}
+
 /* Buttons (same look as .card-form button and .delete-card) */
 .boards-btn {
     background: #0c66e4;
@@ -8,6 +17,11 @@
     cursor: pointer;
 }
 
+.boards-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
 .boards-btn-light {
     background: #dcdfe4;
     color: #172b4d;
@@ -15,6 +29,53 @@
 
 .boards-btn-danger {
     background: #dc2626;
+}
+
+.boards-error {
+    color: #dc2626;
+}
+
+/* Create / invite form (same look as .card-form) */
+.boards-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.boards-form input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+/* Board tiles */
+.boards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.boards-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 96px;
+    padding: 12px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    border: 2px solid transparent;
+}
+
+.boards-card:hover {
+    border-color: #579dff;
+}
+
+.boards-card h3 {
+    margin: 0;
+    font-size: 16px;
 }
 
 /* Board header */
@@ -63,16 +124,4 @@
 
 .boards-member-info {
     flex: 1;
-}
-
-.boards-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: #6e5dc6;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
 }

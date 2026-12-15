@@ -1,33 +1,31 @@
 //Member(2) - Hla
 //The dashboard: lists the user's boards and lets them create one.
 import { useEffect, useState } from "react";
-import { getBoards, createBoard, errorMessage } from "../api/boards.js";
-import BoardCard from "../components/boards/BoardCard.jsx";
-import CreateBoardForm from "../components/boards/CreateBoardForm.jsx";
+import { getBoards, createBoard } from "../api/boards";
+import BoardCard from "../components/boards/BoardCard";
+import CreateBoardForm from "../components/boards/CreateBoardForm";
+import getErrorMessage from "../utils/getErrorMessage";
 import "../components/boards/boards.css";
 
 export default function BoardsPage() {
-    //TODO: use the same place Member 1 stores the token after login (check his login code)
-    const token = localStorage.getItem("token");
-
     const [boards, setBoards] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     //load the boards once, when the page opens
     useEffect(() => {
-        getBoards(token)
+        getBoards()
             .then(setBoards)
-            .catch((err) => setError(errorMessage(err)))
+            .catch((err) => setError(getErrorMessage(err)))
             .finally(() => setLoading(false));
-    }, [token]);
+    }, []);
 
     async function handleCreate(title) {
-        const board = await createBoard(title, token);
+        const board = await createBoard(title);
         setBoards((prev) => [board, ...prev]); //show it at once, no reload
     }
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) return <p className="boards-page">Loading...</p>;
 
     return (
         <div className="boards-page">

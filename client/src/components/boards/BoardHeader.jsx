@@ -1,14 +1,17 @@
 //Member(2) - Hla
 //Title of the board page. Members can rename it, only the owner can delete it.
 import { useState } from "react";
-import { updateBoard, deleteBoard, errorMessage } from "../../api/boards.js";
+import useAuth from "../../hooks/useAuth";
+import { updateBoard, deleteBoard } from "../../api/boards";
+import getErrorMessage from "../../utils/getErrorMessage";
 
 //board     -> the board object from getBoard()
-//isOwner   -> true if the logged-in user is the owner (controls the delete button)
-//token     -> JWT of the logged-in user
 //onUpdated -> called with the updated board after a rename
 //onDeleted -> called after the board is deleted (the parent navigates to /boards)
-export default function BoardHeader({ board, isOwner, token, onUpdated, onDeleted }) {
+export default function BoardHeader({ board, onUpdated, onDeleted }) {
+    const { user } = useAuth();
+    const isOwner = board.owner === (user?._id || user?.id); //only the owner sees Delete
+
     const [editing, setEditing] = useState(false);
     const [title, setTitle] = useState(board.title);
     const [error, setError] = useState("");
@@ -16,12 +19,12 @@ export default function BoardHeader({ board, isOwner, token, onUpdated, onDelete
     async function handleSave() {
         if (!title.trim()) return setError("Title is required");
         try {
-            const updated = await updateBoard(board._id, title.trim(), token);
+            const updated = await updateBoard(board._id, title.trim());
             onUpdated(updated);
             setEditing(false);
             setError("");
         } catch (err) {
-            setError(errorMessage(err));
+            setError(getErrorMessage(err));
         }
     }
 
@@ -29,10 +32,10 @@ export default function BoardHeader({ board, isOwner, token, onUpdated, onDelete
         //ask first, because deleting removes the lists, cards and comments too
         if (!window.confirm("Delete this board and everything in it?")) return;
         try {
-            await deleteBoard(board._id, token);
+            await deleteBoard(board._id);
             onDeleted();
         } catch (err) {
-            setError(errorMessage(err));
+            setError(getErrorMessage(err));
         }
     }
 

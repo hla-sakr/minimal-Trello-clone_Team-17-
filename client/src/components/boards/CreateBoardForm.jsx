@@ -1,7 +1,7 @@
 //Member(2) - Hla
 //A small form: type a title, press Create. The page does the API call.
 import { useState } from "react";
-import { errorMessage } from "../../api/boards.js";
+import getErrorMessage from "../../utils/getErrorMessage";
 
 export default function CreateBoardForm({ onCreate }) {
     const [title, setTitle] = useState("");
@@ -18,7 +18,7 @@ export default function CreateBoardForm({ onCreate }) {
             await onCreate(title.trim());
             setTitle(""); //clear the input after success
         } catch (err) {
-            setError(errorMessage(err));
+            setError(getErrorMessage(err));
         } finally {
             setSaving(false);
         }
@@ -31,7 +31,9 @@ export default function CreateBoardForm({ onCreate }) {
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Board title"
             />
-            <button disabled={saving}>{saving ? "Creating..." : "Create board"}</button>
+            <button className="boards-btn" disabled={saving}>
+                {saving ? "Creating..." : "Create board"}
+            </button>
             {error && <p className="boards-error">{error}</p>}
         </form>
     );

@@ -1,13 +1,17 @@
 //Member(2) - Hla
 //Member list + invite form. The invite form and remove buttons are for the owner only.
 import { useState } from "react";
-import { addMember, removeMember, errorMessage } from "../../api/boards.js";
+import useAuth from "../../hooks/useAuth";
+import UserAvatar from "../common/UserAvatar";
+import { addMember, removeMember } from "../../api/boards";
+import getErrorMessage from "../../utils/getErrorMessage";
 
 //board    -> the board from getBoard(), with members populated { _id, name, email, avatar }
-//isOwner  -> true if the logged-in user is the owner
-//token    -> JWT of the logged-in user
 //onChange -> called with the updated board after an invite or a removal
-export default function MembersPanel({ board, isOwner, token, onChange }) {
+export default function MembersPanel({ board, onChange }) {
+    const { user } = useAuth();
+    const isOwner = board.owner === (user?._id || user?.id);
+
     const [email, setEmail] = useState("");
     const [error, setError] = useState("");
 
@@ -15,23 +19,23 @@ export default function MembersPanel({ board, isOwner, token, onChange }) {
         e.preventDefault();
         if (!email.trim()) return setError("Email is required");
         try {
-            const updated = await addMember(board._id, email.trim(), token);
+            const updated = await addMember(board._id, email.trim());
             onChange(updated);
             setEmail("");
             setError("");
         } catch (err) {
-            setError(errorMessage(err)); //e.g. "User not found", "User is already a member"
+            setError(getErrorMessage(err)); //e.g. "User not found", "User is already a member"
         }
     }
 
     async function handleRemove(member) {
         if (!window.confirm(`Remove ${member.name} from this board?`)) return;
         try {
-            const updated = await removeMember(board._id, member._id, token);
+            const updated = await removeMember(board._id, member._id);
             onChange(updated);
             setError("");
         } catch (err) {
-            setError(errorMessage(err));
+            setError(getErrorMessage(err));
         }
     }
 
@@ -42,7 +46,7 @@ export default function MembersPanel({ board, isOwner, token, onChange }) {
             <ul className="boards-members-list">
                 {board.members.map((m) => (
                     <li key={m._id} className="boards-member">
-                        <span className="boards-avatar">{m.name.charAt(0).toUpperCase()}</span>
+                        <UserAvatar user={m} size={32} />
                         <span className="boards-member-info">
                             {m.name}
                             {m._id === board.owner && <small> (owner)</small>}

@@ -1,60 +1,31 @@
 //Member(2) - Hla
 //All the API calls for boards. Components never call axios directly, they use these functions.
-import axios from "axios";
+//The shared axios instance adds the token and handles 401 by itself.
+import api from "./axios";
 
-// Configure Axios
-const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-});
+//The backend always replies { success, data }, so we return only the data part
+const unwrap = (res) => res.data.data;
 
-// Prepare the authentication header
-function authConfig(token) {
-    return { headers: { Authorization: `Bearer ${token}` } };
-}
+//GET /api/boards -> all boards of the logged-in user
+export const getBoards = () => api.get("/boards").then(unwrap);
 
-// 1. Get all boards of the logged-in user
-export async function getBoards(token) {
-    const response = await api.get("/boards", authConfig(token));
-    return response.data.data;
-}
+//POST /api/boards -> create a board
+export const createBoard = (title) => api.post("/boards", { title }).then(unwrap);
 
-// 2. Create a new board
-export async function createBoard(title, token) {
-    const response = await api.post("/boards", { title }, authConfig(token));
-    return response.data.data;
-}
+//GET /api/boards/:id -> one board with its members populated
+export const getBoard = (boardId) => api.get(`/boards/${boardId}`).then(unwrap);
 
-// 3. Get one board with its members
-export async function getBoard(boardId, token) {
-    const response = await api.get(`/boards/${boardId}`, authConfig(token));
-    return response.data.data;
-}
+//PUT /api/boards/:id -> rename a board
+export const updateBoard = (boardId, title) =>
+    api.put(`/boards/${boardId}`, { title }).then(unwrap);
 
-// 4. Rename a board
-export async function updateBoard(boardId, title, token) {
-    const response = await api.put(`/boards/${boardId}`, { title }, authConfig(token));
-    return response.data.data;
-}
+//DELETE /api/boards/:id -> delete a board (owner only)
+export const deleteBoard = (boardId) => api.delete(`/boards/${boardId}`).then(unwrap);
 
-// 5. Delete a board (owner only)
-export async function deleteBoard(boardId, token) {
-    const response = await api.delete(`/boards/${boardId}`, authConfig(token));
-    return response.data.data;
-}
+//POST /api/boards/:id/members -> invite a user by email (owner only)
+export const addMember = (boardId, email) =>
+    api.post(`/boards/${boardId}/members`, { email }).then(unwrap);
 
-// 6. Invite a user by email (owner only)
-export async function addMember(boardId, email, token) {
-    const response = await api.post(`/boards/${boardId}/members`, { email }, authConfig(token));
-    return response.data.data;
-}
-
-// 7. Remove a member (owner only)
-export async function removeMember(boardId, userId, token) {
-    const response = await api.delete(`/boards/${boardId}/members/${userId}`, authConfig(token));
-    return response.data.data;
-}
-
-// Turns a failed request into a readable message for the UI
-export function errorMessage(err) {
-    return err.response?.data?.message || "Something went wrong";
-}
+//DELETE /api/boards/:id/members/:userId -> remove a member (owner only)
+export const removeMember = (boardId, userId) =>
+    api.delete(`/boards/${boardId}/members/${userId}`).then(unwrap);
