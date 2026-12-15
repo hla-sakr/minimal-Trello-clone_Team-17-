@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { updateCard } from "../../api/cards";
-import CommentSection from "../Comments/comments_section";
-
+import Comments from "../Comments/comments_section";
 import "./cards.css";
 
 export default function EditCard({ card, token, onCardUpdated }) {
@@ -34,6 +33,7 @@ export default function EditCard({ card, token, onCardUpdated }) {
 
             onCardUpdated(updatedCard);
             alert("Card updated successfully");
+
         } catch (error) {
             alert(error.response?.data?.message || error.message);
         } finally {
@@ -41,13 +41,9 @@ export default function EditCard({ card, token, onCardUpdated }) {
         }
     }
 
-    // Condition for which cards should display the comment section:
-    // Adjust this boolean to match your exact rule (e.g., card?.commentsEnabled !== false,
-    // or a specific list/label check).
-    const showComments = Boolean(card?._id && !card?.isDraft);
-
     return (
         <div className="card-form">
+
             <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -68,13 +64,11 @@ export default function EditCard({ card, token, onCardUpdated }) {
                 {loading ? "Saving..." : "Save"}
             </button>
 
-            {showComments && (
-                <CommentSection
-                    cardId={card._id}
-                    boardId={card.board}
-                    token={token}
-                />
-            )}
+            <Comments
+                cardId={card._id}
+                token={token}
+            />
+
         </div>
     );
 }
