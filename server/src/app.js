@@ -8,6 +8,8 @@ import boardRoutes from "./routes/boardRoutes.js";
 import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
+
+//Creates an Express application instance
 import listRoutes from "./routes/listRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
 import cardRoutes from "./routes/cardRoutes.js";
