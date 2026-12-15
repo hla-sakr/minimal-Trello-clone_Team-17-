@@ -1,3 +1,4 @@
+
 //The route map: which URL shows which page, and which guard wraps it
 
 import { Routes, Route, Navigate } from "react-router-dom";
@@ -8,6 +9,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import BoardsPage from "./pages/BoardsPage";
+import BoardPage from "./pages/BoardPage";
 
 const BoardsPlaceholder = () => <h1 style={{ padding: 24 }}>Boards (Member 2)</h1>;
 
@@ -22,6 +24,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/boards" element={<BoardsPage />} />
+          <Route path="/boards/:boardId" element={<BoardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
@@ -30,5 +33,3 @@ export default function App() {
     </Routes>
   );
 }
-
-
