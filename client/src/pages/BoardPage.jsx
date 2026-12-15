@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
 
 import { getBoard } from "../api/boards";
+
+
 import {
     getLists,
     createList,
@@ -521,6 +523,8 @@ export default function BoardPage() {
                             token={token}
                             onCardUpdated={handleCardUpdated}
                         />
+                        
+                       
 
                         <DeleteCard
                             cardId={selectedCard._id}

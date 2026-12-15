@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { updateCard } from "../../api/cards";
+import Comments from "../Comments/comments_section";
 import "./cards.css";
 
 export default function EditCard({ card, onCardUpdated }) {
@@ -28,6 +29,7 @@ export default function EditCard({ card, onCardUpdated }) {
 
             onCardUpdated(updatedCard);
             alert("Card updated successfully");
+
         } catch (error) {
             alert(error.response?.data?.message || error.message);
         } finally {
@@ -37,6 +39,7 @@ export default function EditCard({ card, onCardUpdated }) {
 
     return (
         <div className="card-form">
+
             <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -56,6 +59,12 @@ export default function EditCard({ card, onCardUpdated }) {
             >
                 {loading ? "Saving..." : "Save"}
             </button>
+
+            <Comments
+                cardId={card._id}
+                token={token}
+            />
+
         </div>
     );
 }
