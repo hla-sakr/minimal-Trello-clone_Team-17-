@@ -143,3 +143,69 @@
   gap: 4px;
   margin-left: auto;
 }
+.label-create {
+  flex-wrap: wrap;
+}
+
+.color-swatches {
+  display: flex;
+  gap: 6px;
+}
+
+.card-details-panel .color-swatch {
+  width: 22px;
+  min-width: 0;
+  height: 22px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.card-details-panel .swatch-on {
+  border-color: #172b4d;
+}
+
+.label-create > button:last-child {
+  white-space: nowrap;
+}
+.label-create {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.label-input-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+}
+
+.label-input-box:focus-within {
+  border-color: #0c66e4;
+}
+
+.card-form .card-details-panel .label-input-box input:not([type="color"]) {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.label-create > button:last-child {
+  flex-shrink: 0;
+  margin-left: auto;
+}

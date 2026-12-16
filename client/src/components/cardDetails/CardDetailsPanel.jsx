@@ -19,6 +19,16 @@ export default function CardDetailsPanel({
     onCardUpdated,
     onLabelsUpdated,
 }) {
+    // the colors a new label can have
+const LABEL_COLORS = [
+    "#e11d1d",
+    "#f59e0b",
+    "#16a34a",
+    "#0c66e4",
+    "#8b5cf6",
+    "#ec4899",
+    "#6b7280",
+];
     // remembers what the user types in the new label form
     const [newLabelName, setNewLabelName] = useState("");
     const [newLabelColor, setNewLabelColor] = useState("#0c66e4");
@@ -127,16 +137,29 @@ export default function CardDetailsPanel({
                 })}
             </div>
             <div className="label-create">
+                <div className="label-input-box">
                 <input
                     value={newLabelName}
                     onChange={(e) => setNewLabelName(e.target.value)}
                     placeholder="New label name"
                 />
-                <input
-                    type="color"
-                    value={newLabelColor}
-                    onChange={(e) => setNewLabelColor(e.target.value)}
-                />
+                             <div className="color-swatches">
+                    {LABEL_COLORS.map((color) => (
+                        <button
+                            key={color}
+                            type="button"
+                            className={
+                                color === newLabelColor
+                                    ? "color-swatch swatch-on"
+                                    : "color-swatch"
+                            }
+                            style={{ background: color }}
+                            onClick={() => setNewLabelColor(color)}
+                            aria-label={`Color ${color}`}
+                        />
+                    ))}
+                </div>
+                </div>
                 <button type="button" onClick={handleCreateLabel}>
                     Add label
                 </button>

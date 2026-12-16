@@ -526,8 +526,7 @@ export default function BoardPage() {
                         </button>
 
                         <h2>Card details</h2>
-
-                                            <EditCard
+                        <EditCard
                             key={selectedCard._id}
                             card={selectedCard}
                             token={token}
@@ -535,15 +534,16 @@ export default function BoardPage() {
                                 handleCardUpdated(updatedCard);
                                 setSelectedCard(null);
                             }}
-                        />
-                                                                                   <CardDetailsPanel
-                            card={selectedCard}
-                            board={board}
-                            onCardUpdated={handleCardUpdated}
-                            onLabelsUpdated={(labels) =>
-                                setBoard((prev) => ({ ...prev, labels }))
-                            }
-                        />
+                        >
+                            <CardDetailsPanel
+                                card={selectedCard}
+                                board={board}
+                                onCardUpdated={handleCardUpdated}
+                                onLabelsUpdated={(labels) =>
+                                    setBoard((prev) => ({ ...prev, labels }))
+                                }
+                            />
+                        </EditCard>
                         <DeleteCard
                             cardId={selectedCard._id}
                             token={token}

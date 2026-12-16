@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { updateCard } from "../../api/cards";
 import "./cards.css";
 
-export default function EditCard({ card, onCardUpdated }) {
+export default function EditCard({ card, onCardUpdated, children }) {
     const [title, setTitle] = useState(card.title);
     const [description, setDescription] = useState(card.description || "");
     const [loading, setLoading] = useState(false);
@@ -49,6 +49,7 @@ export default function EditCard({ card, onCardUpdated }) {
                 placeholder="Card description"
             />
 
+            {children}
             <button
                 type="button"
                 onClick={handleUpdate}
