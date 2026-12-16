@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
+import { BoardLabelsContext } from "../components/cardDetails/BoardLabelsContext";
 
 
 import { getBoard } from "../api/boards";
@@ -21,6 +22,7 @@ import CardDragContext from "../components/cards/CardDragContext";
 import EditCard from "../components/cards/EditCard";
 import DeleteCard from "../components/cards/DeleteCard";
 import CardDetailsPanel from "../components/cardDetails/CardDetailsPanel";
+
 
 
 import useBoardSocket from "../hooks/useBoardSocket";
@@ -367,7 +369,9 @@ export default function BoardPage() {
             />
 
             {error && <p className="board-error">{error}</p>}
-                        
+                                  <BoardLabelsContext.Provider
+                value={{ labels: board.labels || [], members: board.members || [] }}
+            >  
             <CardDragContext
 
                             
@@ -506,6 +510,7 @@ export default function BoardPage() {
 
                 </div>
             </CardDragContext>
+                        </BoardLabelsContext.Provider>
             
             
 

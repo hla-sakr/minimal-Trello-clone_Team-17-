@@ -68,10 +68,6 @@
   align-items: center;
   margin-top: 6px;
 }
-.card-tile-badges {
-  display: block;
-  margin-top: 6px;
-}
 
 .card-details-panel .label-picker {
   display: flex;
@@ -100,9 +96,6 @@
   align-items: center;
 }
 
-.card-tile-badges .label-chip {
-  margin-right: 4px;
-}
 
 .card-details-panel .people-picker {
   display: flex;
@@ -125,4 +118,28 @@
 
 .card-details-panel .person-on {
   border-color: #172b4d;
+}
+
+.card-tile-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.card-tile-title {
+  display: block;
+}
+
+.card-tile-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.card-tile-members {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
 }
