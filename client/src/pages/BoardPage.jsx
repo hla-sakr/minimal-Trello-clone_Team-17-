@@ -527,11 +527,14 @@ export default function BoardPage() {
 
                         <h2>Card details</h2>
 
-                        <EditCard
+                                            <EditCard
                             key={selectedCard._id}
                             card={selectedCard}
                             token={token}
-                            onCardUpdated={handleCardUpdated}
+                            onCardUpdated={(updatedCard) => {
+                                handleCardUpdated(updatedCard);
+                                setSelectedCard(null);
+                            }}
                         />
                                                                                    <CardDetailsPanel
                             card={selectedCard}
