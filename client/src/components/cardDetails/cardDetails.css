@@ -103,3 +103,26 @@
 .card-tile-badges .label-chip {
   margin-right: 4px;
 }
+
+.card-details-panel .people-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.card-details-panel .person-option {
+  display: flex;
+  width: auto;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: #e4e6ea;
+  color: inherit;
+  cursor: pointer;
+}
+
+.card-details-panel .person-on {
+  border-color: #172b4d;
+}

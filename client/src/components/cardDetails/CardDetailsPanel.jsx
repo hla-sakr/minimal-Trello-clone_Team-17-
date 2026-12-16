@@ -8,6 +8,8 @@ import {
     createLabel,
     addCardLabel,
     removeCardLabel,
+    addCardMember,
+    removeCardMember,
 } from "../../api/cardDetails";
 
 // Shows and changes the due date, labels and people of a card
@@ -21,13 +23,8 @@ export default function CardDetailsPanel({
     const [newLabelName, setNewLabelName] = useState("");
     const [newLabelColor, setNewLabelColor] = useState("#0c66e4");
 
-    // the card keeps only people ids, so we look each one up in the board's members
-    const cardMembers = (card.members || [])
-        .map((m) => {
-            const id = m._id || m;
-            return (board.members || []).find((user) => user._id === id);
-        })
-        .filter(Boolean);
+    // the ids of the people already on the card (a person may be an object or an id)
+    const cardMemberIds = (card.members || []).map((m) => m._id || m);
 
     // sends the due date to the server, then updates the page with the answer
     async function changeDueDate(dueDate, dueComplete) {
@@ -66,6 +63,19 @@ export default function CardDetailsPanel({
             );
             onLabelsUpdated(updatedBoard.labels);
             setNewLabelName("");
+        } catch (error) {
+            alert(error.response?.data?.message || error.message);
+        }
+    }
+
+    // puts a person on the card, or takes them off if they are already there
+    async function toggleMember(userId) {
+        try {
+            const isOnCard = cardMemberIds.includes(userId);
+            const updatedCard = isOnCard
+                ? await removeCardMember(card._id, userId)
+                : await addCardMember(card._id, userId);
+            onCardUpdated(updatedCard);
         } catch (error) {
             alert(error.response?.data?.message || error.message);
         }
@@ -133,10 +143,24 @@ export default function CardDetailsPanel({
             </div>
 
             <h3>People</h3>
-            {cardMembers.length === 0 && <p>No people assigned</p>}
-            {cardMembers.map((user) => (
-                <UserAvatar key={user._id} user={user} size={28} />
-            ))}
+            {(board.members || []).length === 0 && <p>No people on this board</p>}
+            <div className="people-picker">
+                {(board.members || []).map((user) => {
+                    const isOnCard = cardMemberIds.includes(user._id);
+                    return (
+                        <button
+                            key={user._id}
+                            type="button"
+                            className={isOnCard ? "person-option person-on" : "person-option"}
+                            onClick={() => toggleMember(user._id)}
+                        >
+                            <UserAvatar user={user} size={24} />
+                            <span>{user.name}</span>
+                            {isOnCard && " ✓"}
+                        </button>
+                    );
+                })}
+            </div>
         </div>
     );
 }
