@@ -51,3 +51,55 @@
   top: 10px;
   right: 10px;
 }
+
+.card-details-panel h3 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+
+.card-details-panel .label-chip,
+.card-details-panel .user-avatar {
+  margin-right: 6px;
+}
+
+.due-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 6px;
+}
+.card-tile-badges {
+  display: block;
+  margin-top: 6px;
+}
+
+.card-details-panel .label-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.card-details-panel .label-option {
+  width: auto;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.card-details-panel .label-on {
+  border-color: #172b4d;
+}
+
+.label-create {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.card-tile-badges .label-chip {
+  margin-right: 4px;
+}

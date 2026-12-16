@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
 
+
 import { getBoard } from "../api/boards";
 import {
     getLists,
@@ -19,6 +20,8 @@ import DroppableCards from "../components/cards/DroppableCards";
 import CardDragContext from "../components/cards/CardDragContext";
 import EditCard from "../components/cards/EditCard";
 import DeleteCard from "../components/cards/DeleteCard";
+import CardDetailsPanel from "../components/cardDetails/CardDetailsPanel";
+
 
 import useBoardSocket from "../hooks/useBoardSocket";
 import getErrorMessage from "../utils/getErrorMessage";
@@ -364,8 +367,10 @@ export default function BoardPage() {
             />
 
             {error && <p className="board-error">{error}</p>}
-
+                        
             <CardDragContext
+
+                            
                 lists={lists}
                 setLists={setLists}
                 token={token}
@@ -501,6 +506,8 @@ export default function BoardPage() {
 
                 </div>
             </CardDragContext>
+            
+            
 
             {selectedCard && (
                 <div className="card-modal">
@@ -520,6 +527,22 @@ export default function BoardPage() {
                             card={selectedCard}
                             token={token}
                             onCardUpdated={handleCardUpdated}
+                        />
+                                                                                          <CardDetailsPanel
+                            card={selectedCard}
+                            board={board}
+                            onCardUpdated={handleCardUpdated}
+                            onLabelsUpdated={(labels) =>
+                                setBoard((prev) => ({ ...prev, labels }))
+                            }
+                        />
+                                                <CardDetailsPanel
+                            card={selectedCard}
+                            board={board}
+                            onCardUpdated={handleCardUpdated}
+                            onLabelsUpdated={(labels) =>
+                                setBoard((prev) => ({ ...prev, labels }))
+                            }
                         />
 
                         <DeleteCard
