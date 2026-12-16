@@ -3,7 +3,7 @@ import { updateCard } from "../../api/cards";
 import Comments from "../Comments/comments_section";
 import "./cards.css";
 
-export default function EditCard({ card, onCardUpdated, children }) {
+export default function EditCard({ card, token, onCardUpdated, children })  {
     const [title, setTitle] = useState(card.title);
     const [description, setDescription] = useState(card.description || "");
     const [loading, setLoading] = useState(false);
