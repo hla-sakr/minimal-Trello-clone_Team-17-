@@ -2,6 +2,7 @@
 
 // it handles:
 // - Trello logo and navigation
+// - Board search bar
 // - User avatar
 // - Account dropdown menu
 // - Profile navigation
@@ -9,7 +10,7 @@
 // - Logout
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import useTheme from "../../hooks/useTheme";
 import Logo from "./Logo";
@@ -26,14 +27,12 @@ const THEME_OPTIONS = [
 
 export default function Navbar() {
     //Getting authentication and theme information
-    //Getting authentication and theme information
     const { user, logout } = useAuth();
     const { mode, setMode } = useTheme();
     //Controls whether the account dropdown is visible
     const [open, setOpen] = useState(false);
     //Controls whether the theme submenu is visible
     const [themeOpen, setThemeOpen] = useState(false);
-    const navigate = useNavigate();
 
     //function closes both menus
     function closeMenu() {
@@ -41,17 +40,17 @@ export default function Navbar() {
         setThemeOpen(false);
     }
 
-    function handleLogout() {
-        logout();
-    }
-
     return (
-        // Displays the Trello logo,When clicked, the user navigates to /boards
         <header className="navbar">
+            {/* Displays the Trello logo, when clicked the user navigates to /boards */}
             <Link to="/boards" className="navbar-logo">
                 <Logo size={24} />
             </Link>
 
+            {/* Search the user's boards (recent ones first) */}
+            <BoardSearch />
+
+            {/* Displays the user's avatar inside a button */}
             <div className="navbar-right">
                 <button className="navbar-avatar-btn" onClick={() => setOpen(!open)}>
                     <UserAvatar user={user} size={32} />
@@ -77,7 +76,7 @@ export default function Navbar() {
                             <Link to="/profile" className="menu-item" onClick={closeMenu}>
                                 Profile and visibility
                             </Link>
-                            
+
                             {/* Theme submenu */}
                             <div className="menu-sub-wrap">
                                 <button
@@ -117,7 +116,7 @@ export default function Navbar() {
                             </div>
 
                             <hr />
-                            <button className="menu-item" onClick={handleLogout}>
+                            <button className="menu-item" onClick={logout}>
                                 Log out
                             </button>
                         </div>
@@ -127,12 +126,3 @@ export default function Navbar() {
         </header>
     );
 }
-//Displays the main navigation bar and provides access to the user's account options
-
-// it handles:
-// - Trello logo and navigation
-// - User avatar
-// - Account dropdown menu
-// - Profile navigation
-// - Theme selection
-// - Logout
