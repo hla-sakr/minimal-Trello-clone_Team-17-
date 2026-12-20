@@ -3,7 +3,7 @@
   overflow: hidden;
   box-sizing: border-box;
   min-height: 100vh;
-  background: #FAFBFC;
+  background: var(--bg-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -47,23 +47,28 @@
   z-index: 1;
   width: 100%;
   max-width: 400px;
-  background: #fff;
+  background: var(--bg-surface);
   padding: 32px 40px;
   border-radius: 3px;
   box-shadow: 0 0 10px #00000026;
 }
 
-/* Make the Trello wordmark dark navy/black and slightly larger like screenshot 1 */
 .auth-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 24px;
-  color: #172B4D;
-  font-size: 28px;
-  font-weight: 700;
+  color: var(--text);
 }
+
+/* was #172B4D */
+
+.btn-primary:disabled {
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-text);
+  cursor: not-allowed;
+}
+
+.auth-links a.purple {
+  color: var(--link-purple);
+}
+
 
 .auth-logo svg {
   width: 32px;
@@ -74,7 +79,7 @@
   font-size: 16px;
   font-weight: 700;
   text-align: center;
-  color: #172B4D;
+  color: var(--text);
   margin: 0 0 16px;
 }
 
@@ -82,7 +87,7 @@
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #172B4D;
+  color: var(--text-muted);
   margin: 12px 0 4px;
 }
 
@@ -98,16 +103,16 @@
   box-sizing: border-box;
   font: inherit;
   font-size: 14px;
-  border: 1px solid #8590A2;
+  border: 1px solid var(--input-border);
+  background: var(--bg-input);
+  color: var(--text);
   border-radius: 3px;
-  background: #fff;
-  color: #172B4D;
 }
 
 .auth-input:focus {
   outline: none;
-  border-color: #1868DB;
-  box-shadow: 0 0 0 1px #1868DB;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .btn-primary {
@@ -116,8 +121,8 @@
   margin-top: 16px;
   border: 0;
   border-radius: 3px;
-  background: #0C66E4;
-  color: #fff;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -125,14 +130,9 @@
 }
 
 .btn-primary:hover {
-  background: #0055CC;
+  background: var(--btn-bg-hover);
 }
 
-.btn-primary:disabled {
-  background: #091E4224;
-  color: #8590A2;
-  cursor: not-allowed;
-}
 
 /* Remember me */
 .auth-check {
@@ -141,7 +141,7 @@
   gap: 8px;
   margin: 14px 0 4px;
   font-size: 14px;
-  color: #172B4D;
+  color: var(--text-muted);
 }
 
 .auth-check input {
@@ -171,7 +171,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  background: #F1F2F4;
+  background: var(--bg-input-disabled);
+  color: var(--text);
   border-radius: 3px;
   padding: 8px 12px;
   font-size: 14px;
@@ -189,7 +190,7 @@
   padding: 0;
   font: inherit;
   font-size: 14px;
-  color: #0C66E4;
+  color: var(--primary);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -199,7 +200,7 @@
   text-align: center;
   font-size: 14px;
   font-weight: 600;
-  color: #44546F;
+  color: var(--text-muted);
   margin: 24px 0 12px;
 }
 
@@ -208,13 +209,13 @@
   height: 40px;
   margin-bottom: 16px;
   padding: 0 12px;
-  background: #fff;
-  border: 1px solid #8590A2;
   border-radius: 3px;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
-  color: #172B4D;
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--input-border);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -222,13 +223,13 @@
 }
 
 .btn-social:hover:not(:disabled) {
-  background: #F1F2F4;
+  background: var(--bg-hover);
   cursor: pointer;
 }
 
 .btn-social:disabled {
   cursor: not-allowed;
-  color: #172B4D;
+  color: var(--text);
 }
 
 .btn-social:last-of-type {
@@ -240,17 +241,14 @@
   text-align: center;
   margin-top: 24px;
   font-size: 14px;
-  color: #44546F;
+  color: var(--text-muted);
 }
 
 .auth-links a {
-  color: #0C66E4;
+  color: var(--primary);
   text-decoration: underline;
 }
 
-.auth-links a.purple {
-  color: #6E5DC6;
-}
 
 .auth-links a:hover {
   text-decoration: underline;
@@ -261,8 +259,8 @@
 }
 
 .auth-error {
-  background: #FFEDEB;
-  color: #AE2E24;
+  background: var(--err-bg);
+  color: var(--err-text);
   border-radius: 3px;
   padding: 8px 12px;
   font-size: 14px;
@@ -278,7 +276,7 @@
 }
 
 .google-btn-wrapper:hover .btn-social {
-  background: #F1F2F4;
+  background: var(--bg-hover-solid);
 }
 
 .google-btn-overlay {

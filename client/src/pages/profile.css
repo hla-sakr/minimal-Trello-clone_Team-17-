@@ -14,16 +14,17 @@
 .profile-name {
     margin: 0;
     font-size: 24px;
+    color: var(--text);
 }
 
 .profile-email {
-    color: #626F86;
+    color: var(--text-muted);
     font-size: 14px;
 }
 
 .profile-section {
-    background: #fff;
-    border: 1px solid #DCDFE4;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
     border-radius: 3px;
     padding: 20px 24px;
     margin-bottom: 24px;
@@ -32,11 +33,12 @@
 .profile-section h2 {
     margin: 0 0 8px;
     font-size: 16px;
+    color: var(--text);
 }
 
 .profile-hint {
     font-size: 12px;
-    color: #626F86;
+    color: var(--text-muted);
     margin-top: 4px;
 }
 
@@ -53,16 +55,16 @@
 }
 
 .profile-msg.ok {
-    background: #DCFFF1;
-    color: #216E4E;
+    background: var(--ok-bg);
+    color: var(--ok-text);
 }
 
 .profile-msg.error {
-    background: #FFEDEB;
-    color: #AE2E24;
+    background: var(--err-bg);
+    color: var(--err-text);
 }
 
 .auth-input:disabled {
-    background: #F7F8F9;
-    color: #626F86;
+    background: var(--bg-input-disabled);
+    color: var(--text-muted);
 }

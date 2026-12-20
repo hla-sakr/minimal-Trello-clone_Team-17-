@@ -3,6 +3,7 @@
  Instead of making every page independently check the token and call the backend, you create one central authentication manager: AuthProvider*/
 
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { AuthContext } from "./authContext";
 import { getToken, setToken, clearToken } from "../utils/tokenStorage";
@@ -14,6 +15,8 @@ import { disconnectSocket } from "../api/socket";
 export default function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true); //are we still checking the token?
+
+    const navigate = useNavigate();
 
     //On first load: if a token exists, ask the server who it belongs to
     //useEffect checking authentication on refresh
