@@ -9,8 +9,9 @@ const unwrap = (res) => res.data.data;
 //GET /api/boards -> all boards of the logged-in user
 export const getBoards = () => api.get("/boards").then(unwrap);
 
-//POST /api/boards -> create a board
-export const createBoard = (title) => api.post("/boards", { title }).then(unwrap);
+//POST /api/boards -> create a board with a title and a background key
+export const createBoard = (title, background) =>
+    api.post("/boards", { title, background }).then(unwrap);
 
 //GET /api/boards/:id -> one board with its members populated
 export const getBoard = (boardId) => api.get(`/boards/${boardId}`).then(unwrap);
