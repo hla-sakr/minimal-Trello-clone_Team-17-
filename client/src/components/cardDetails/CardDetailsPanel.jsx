@@ -3,14 +3,15 @@ import "./cardDetails.css";
 import LabelChip from "./LabelChip";
 import DueBadge from "./DueBadge";
 import UserAvatar from "../common/UserAvatar";
-import {
-    setDueDate,
-    createLabel,
-    addCardLabel,
-    removeCardLabel,
-    addCardMember,
-    removeCardMember,
-} from "../../api/cardDetails";
+import {  setDueDate, createLabel, addCardLabel, removeCardLabel, addCardMember,removeCardMember,} from "../../api/cardDetails";
+
+// turns the saved date into the format the date and time picker needs
+function toInputValue(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 // Shows and changes the due date, labels and people of a card
 export default function CardDetailsPanel({
@@ -37,15 +38,16 @@ const LABEL_COLORS = [
     const cardMemberIds = (card.members || []).map((m) => m._id || m);
 
     // sends the due date to the server, then updates the page with the answer
-    async function changeDueDate(dueDate, dueComplete) {
-        try {
-            const updatedCard = await setDueDate(card._id, dueDate, dueComplete);
-            onCardUpdated(updatedCard);
-        } catch (error) {
-            alert(error.response?.data?.message || error.message);
-        }
+  async function changeDueDate(dueDate, dueComplete) {
+    try {
+        // the picker gives local date and time, the server gets a full ISO date
+        const value = dueDate ? new Date(dueDate).toISOString() : dueDate;
+        const updatedCard = await setDueDate(card._id, value, dueComplete);
+        onCardUpdated(updatedCard);
+    } catch (error) {
+        alert(error.response?.data?.message || error.message);
     }
-
+}
     // puts a label on the card, or takes it off if it is already there
     async function toggleLabel(labelId) {
         try {
@@ -99,8 +101,8 @@ const LABEL_COLORS = [
             )}
             <div className="due-controls">
                 <input
-                    type="date"
-                    value={card.dueDate ? card.dueDate.slice(0, 10) : ""}
+                    type="datetime-local"
+                     value={toInputValue(card.dueDate)}
                     onChange={(e) =>
                         changeDueDate(e.target.value || null, !!card.dueComplete)
                     }

@@ -14,7 +14,7 @@ export default function DueBadge({ dueDate, dueComplete }) {
 
     return (
         <span className={className}>
-            {new Date(dueDate).toLocaleDateString()}
+          {new Date(dueDate).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}
         </span>
     );
 }

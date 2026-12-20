@@ -209,3 +209,9 @@
   flex-shrink: 0;
   margin-left: auto;
 }
+
+.card-form .card-details-panel input[type="datetime-local"] {
+  width: 220px;
+  height: 36px;
+  padding: 0 10px;
+}
