@@ -12,14 +12,19 @@ export async function search(req, res) {
   // does this text contain the word?
   const matches = (text = "") => text.toLowerCase().includes(word);
 
-  //2. Only the boards this user belongs to
-  const myBoards = await Board.find({ members: req.user._id });
-  const myBoardIds = myBoards.map((board) => board._id);
+  //2. Only the boards this user belongs to, most recently updated first
+  const myBoards = await Board.find({ members: req.user._id }).sort({ updatedAt: -1 });
 
-  //3. Boards whose title matches
+  //3. Boards whose title matches (filter keeps the recent-first order)
   const boards = myBoards.filter((board) => matches(board.title));
 
+  //Navbar search bar only needs boards: ?scope=boards skips the cards query
+  if (req.query.scope === "boards") {
+    return res.json({ success: true, data: { boards: boards.slice(0, 20) } });
+  }
+
   //4. All cards inside the user's boards (one query), then keep the matching ones
+  const myBoardIds = myBoards.map((board) => board._id);
   const myCards = await Card.find({ board: { $in: myBoardIds } });
 
   const cards = myCards
