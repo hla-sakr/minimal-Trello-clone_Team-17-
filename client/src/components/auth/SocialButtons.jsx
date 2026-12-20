@@ -71,4 +71,4 @@ export default function SocialButtons({ heading = "Or continue with:", onError }
 // 1. A custom button appearance (btn-social)
 // 2. The actual Google Login component (GoogleLogin)
 // The CSS positions the real Google button over the custom 
-// appearance so the user sees your designed button but interacts with Google's authentication component
+// appearance so the user sees your designed button but interacts with Google's authentication component.
