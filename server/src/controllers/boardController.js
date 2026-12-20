@@ -13,14 +13,21 @@ const fail = (res, status, message) =>
 //this constant defines the fields we want to populate.
 const MEMBER_FIELDS = "name email avatar";
 
+//the background keys the frontend knows (see boardBackgrounds.js)
+const BACKGROUNDS = ["blue", "sky", "purple", "sunset", "green", "red"];
+
 //POST /api/boards
 //Its responsibility is to create a new board for the currently logged-in user.
 export async function createBoard(req, res) {
-  const { title } = req.body;
+  const { title, background } = req.body;
   if (!title || !title.trim()) return fail(res, 400, "Title is required");
+  if (background !== undefined && !BACKGROUNDS.includes(background)) {
+    return fail(res, 400, "Invalid background");
+  }
 
   const board = await Board.create({
     title,
+    background, // undefined -> the schema default ("blue")
     owner: req.user._id,
     members: [req.user._id], // owner is also a member
   });

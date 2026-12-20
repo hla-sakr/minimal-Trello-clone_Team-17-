@@ -21,6 +21,8 @@ const boardSchema = new Schema(
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true }, //ref: "User" It tells Mongoose that this ObjectId refers to a document belonging to the User model.
     members: [{ type: Schema.Types.ObjectId, ref: "User" }], // owner is also in this list, This field is an array of ObjectIds.
     labels: [{ name: String, color: String }],               // each label gets its own _id, used by member 5
+    //optional: the frontend maps this key to a gradient (boardBackgrounds.js). Missing = "blue".
+    background: { type: String, default: "blue" },
   },
   { timestamps: true } //Add createdAt and updatedAt fields to the schema automatically.
 );
