@@ -90,12 +90,6 @@
   border-color: #172b4d;
 }
 
-.label-create {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
 
 .card-details-panel .people-picker {
   display: flex;
@@ -143,9 +137,7 @@
   gap: 4px;
   margin-left: auto;
 }
-.label-create {
-  flex-wrap: wrap;
-}
+
 
 .color-swatches {
   display: flex;
@@ -167,9 +159,7 @@
   border-color: #172b4d;
 }
 
-.label-create > button:last-child {
-  white-space: nowrap;
-}
+
 .label-create {
   display: flex;
   align-items: center;
@@ -208,10 +198,64 @@
 .label-create > button:last-child {
   flex-shrink: 0;
   margin-left: auto;
+   white-space: nowrap;
 }
 
 .card-form .card-details-panel input[type="datetime-local"] {
   width: 220px;
   height: 36px;
   padding: 0 10px;
+}
+
+.label-row {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.card-form .card-details-panel button.label-tool {
+  position: absolute;
+  top: -8px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 50%;
+  background: #fff;
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.card-form .card-details-panel .label-row button.label-tool:nth-child(2) {
+  right: 16px;
+}
+
+.card-form .card-details-panel .label-row button.label-tool:nth-child(3) {
+  right: -6px;
+}
+.card-form .card-details-panel button.label-tool:hover {
+  background: #e5e7eb;
+  color: #111827;
+}
+.card-form .card-details-panel .label-row:hover button.label-tool,
+.card-form .card-details-panel .label-row:focus-within button.label-tool {
+  opacity: 1;
+}
+.card-form .card-details-panel input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+}
+
+.card-form .card-details-panel .due-controls label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  margin: 0;
 }

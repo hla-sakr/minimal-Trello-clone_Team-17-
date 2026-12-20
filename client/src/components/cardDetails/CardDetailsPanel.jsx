@@ -3,8 +3,7 @@ import "./cardDetails.css";
 import LabelChip from "./LabelChip";
 import DueBadge from "./DueBadge";
 import UserAvatar from "../common/UserAvatar";
-import {  setDueDate, createLabel, addCardLabel, removeCardLabel, addCardMember,removeCardMember,} from "../../api/cardDetails";
-
+import { setDueDate, createLabel, updateLabel, deleteLabel, addCardLabel, removeCardLabel, addCardMember, removeCardMember } from "../../api/cardDetails";
 // turns the saved date into the format the date and time picker needs
 function toInputValue(iso) {
     if (!iso) return "";
@@ -80,6 +79,41 @@ const LABEL_COLORS = [
         }
     }
 
+        // renames a label of the board
+    async function handleRenameLabel(label) {
+        const newName = window.prompt("New label name", label.name);
+        // null means the user pressed Cancel
+        if (newName === null) return;
+        if (!newName.trim()) {
+            alert("Label name is required");
+            return;
+        }
+        try {
+            const updatedBoard = await updateLabel(board._id, label._id, {
+                name: newName.trim(),
+            });
+            onLabelsUpdated(updatedBoard.labels);
+        } catch (error) {
+            alert(error.response?.data?.message || error.message);
+        }
+    }
+
+    // deletes a label from the board (the server also removes it from every card)
+    async function handleDeleteLabel(labelId) {
+        if (!window.confirm("Delete this label from the board?")) return;
+        try {
+            const updatedBoard = await deleteLabel(board._id, labelId);
+            onLabelsUpdated(updatedBoard.labels);
+            // the open card must forget the label too
+            onCardUpdated({
+                ...card,
+                labels: (card.labels || []).filter((id) => id !== labelId),
+            });
+        } catch (error) {
+            alert(error.response?.data?.message || error.message);
+        }
+    }
+
     // puts a person on the card, or takes them off if they are already there
     async function toggleMember(userId) {
         try {
@@ -125,16 +159,33 @@ const LABEL_COLORS = [
             <div className="label-picker">
                 {(board.labels || []).map((label) => {
                     const isOnCard = (card.labels || []).includes(label._id);
-                    return (
-                        <button
-                            key={label._id}
-                            type="button"
-                            className={isOnCard ? "label-option label-on" : "label-option"}
-                            onClick={() => toggleLabel(label._id)}
-                        >
-                            <LabelChip label={label} />
-                            {isOnCard && " ✓"}
-                        </button>
+                                        return (
+                        <div key={label._id} className="label-row">
+                            <button
+                                type="button"
+                                className={isOnCard ? "label-option label-on" : "label-option"}
+                                onClick={() => toggleLabel(label._id)}
+                            >
+                                <LabelChip label={label} />
+                                {isOnCard && " ✓"}
+                            </button>
+                            <button
+                                type="button"
+                                className="label-tool"
+                                onClick={() => handleRenameLabel(label)}
+                                aria-label="Rename label"
+                            >
+                                ✎
+                            </button>
+                            <button
+                                type="button"
+                                className="label-tool"
+                                onClick={() => handleDeleteLabel(label._id)}
+                                aria-label="Delete label"
+                            >
+                                ×
+                            </button>
+                        </div>
                     );
                 })}
             </div>
