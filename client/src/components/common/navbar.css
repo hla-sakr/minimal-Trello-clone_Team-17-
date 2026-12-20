@@ -9,14 +9,23 @@
   font-weight: 700;
   font-size: 20px;
   letter-spacing: -0.5px;
-  color: inherit;          /* takes the colour of whoever contains it */
+  color: inherit;
+  /* takes the colour of whoever contains it */
+}
+
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .navbar-logo,
 .navbar-logo:visited {
   text-decoration: none;
-  color: var(--primary);   /* fixes the lavender visited-link colour */
+  color: var(--primary);
+  /* fixes the lavender visited-link colour */
 }
+
 .user-avatar {
   border-radius: 50%;
   object-fit: cover;

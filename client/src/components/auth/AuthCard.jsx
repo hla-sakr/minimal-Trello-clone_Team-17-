@@ -1,10 +1,14 @@
-//Common component for login and signup pages since
-//Login and signup pages have the same card layout
+//purpose is to create a reusable layout component for the Login and Signup pages.
 
 import Logo from "../common/Logo";
-import "../common/navbar.css"; // logo styles
+//CSS containing the logo styles
+import "../common/navbar.css";
+//Imports the styles used by authentication pages
 import "./auth.css";
 
+// This component receives two props:
+// - title: The heading displayed inside the card
+// - children: The content placed inside the card (It represents whatever you place between the opening and closing tags of a component)
 export default function AuthCard({ title, children }) {
   return (
     <div className="auth-page">
@@ -16,3 +20,9 @@ export default function AuthCard({ title, children }) {
     </div>
   );
 }
+
+// example:
+// <AuthCard title="Create an account">
+//   <SignupForm />
+// </AuthCard>
+// Now children receives <SignupForm />
