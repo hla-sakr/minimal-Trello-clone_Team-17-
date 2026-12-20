@@ -1,4 +1,8 @@
+//Creates a reusable Trello logo that can be displayed in different parts of the application
 
+// The component receives two props:
+// - size: Controls the logo dimensions. Default is 28
+// - withText: Determines whether to display the word Trello. Default is true
 export default function Logo({ size = 28, withText = true }) {
   return (
     <span className="logo">
@@ -11,3 +15,4 @@ export default function Logo({ size = 28, withText = true }) {
     </span>
   );
 }
+//AND operator (&&) for conditional rendering

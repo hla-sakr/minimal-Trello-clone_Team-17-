@@ -1,3 +1,13 @@
+//Displays the main navigation bar and provides access to the user's account options
+
+// it handles:
+// - Trello logo and navigation
+// - User avatar
+// - Account dropdown menu
+// - Profile navigation
+// - Theme selection
+// - Logout
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
@@ -13,12 +23,16 @@ const THEME_OPTIONS = [
 ];
 
 export default function Navbar() {
+    //Getting authentication and theme information
     const { user, logout } = useAuth();
     const { mode, setMode } = useTheme();
+    //Controls whether the account dropdown is visible
     const [open, setOpen] = useState(false);
+    //Controls whether the theme submenu is visible
     const [themeOpen, setThemeOpen] = useState(false);
     const navigate = useNavigate();
 
+    //function closes both menus
     function closeMenu() {
         setOpen(false);
         setThemeOpen(false);
@@ -26,15 +40,16 @@ export default function Navbar() {
 
     function handleLogout() {
         logout();
-        navigate("/login");
     }
 
     return (
+        // Displays the Trello logo,When clicked, the user navigates to /boards
         <header className="navbar">
             <Link to="/boards" className="navbar-logo">
                 <Logo size={24} />
             </Link>
 
+            {/* Displays the user's avatar inside a button */}
             <div className="navbar-right">
                 <button className="navbar-avatar-btn" onClick={() => setOpen(!open)}>
                     <UserAvatar user={user} size={32} />
@@ -44,6 +59,7 @@ export default function Navbar() {
                     <>
                         <div className="menu-backdrop" onClick={closeMenu} />
                         <div className="menu">
+                            {/* Displaying user information */}
                             <div className="menu-title">ACCOUNT</div>
                             <div className="menu-user">
                                 <UserAvatar user={user} size={40} />
@@ -54,12 +70,13 @@ export default function Navbar() {
                             </div>
                             <hr />
 
+                            {/* Navigates to the profile page */}
                             <div className="menu-title">TRELLO</div>
                             <Link to="/profile" className="menu-item" onClick={closeMenu}>
                                 Profile and visibility
                             </Link>
-
-                            {/* Theme row + flyout */}
+                            
+                            {/* Theme submenu */}
                             <div className="menu-sub-wrap">
                                 <button
                                     className={`menu-item menu-item-row ${themeOpen ? "active" : ""}`}
