@@ -1,12 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { updateCard } from "../../api/cards";
 import Comments from "../Comments/comments_section";
 import "./cards.css";
 
-export default function EditCard({ card, token, onCardUpdated, children })  {
+export default function EditCard({ card, token, onCardUpdated, children }) {
+
     const [title, setTitle] = useState(card.title);
     const [description, setDescription] = useState(card.description || "");
     const [loading, setLoading] = useState(false);
+
+    // References for the success popup
+    const popup = useRef(null);
+    const savedCard = useRef(null);
 
     useEffect(() => {
         setTitle(card.title);
@@ -14,6 +19,7 @@ export default function EditCard({ card, token, onCardUpdated, children })  {
     }, [card]);
 
     async function handleUpdate() {
+
         if (!title.trim()) {
             alert("Card title is required");
             return;
@@ -27,13 +33,23 @@ export default function EditCard({ card, token, onCardUpdated, children })  {
                 description
             });
 
-            onCardUpdated(updatedCard);
-            alert("Card updated successfully");
+            // Remember the updated card
+            savedCard.current = updatedCard;
+
+            // Open the success popup
+            popup.current.showModal();
 
         } catch (error) {
             alert(error.response?.data?.message || error.message);
         } finally {
             setLoading(false);
+        }
+    }
+
+    // Notify the parent after closing the success popup
+    function handlePopupClose() {
+        if (savedCard.current) {
+            onCardUpdated(savedCard.current);
         }
     }
 
@@ -53,6 +69,7 @@ export default function EditCard({ card, token, onCardUpdated, children })  {
             />
 
             {children}
+
             <button
                 type="button"
                 onClick={handleUpdate}
@@ -65,6 +82,29 @@ export default function EditCard({ card, token, onCardUpdated, children })  {
                 cardId={card._id}
                 token={token}
             />
+
+            {/* Success popup */}
+
+            <dialog
+                ref={popup}
+                className="card-message-popup"
+                aria-label="Card updated successfully"
+                onClose={handlePopupClose}
+            >
+                <div className="card-success-icon">✓</div>
+
+                <h3>Card updated successfully!</h3>
+
+                <div className="card-message-buttons">
+                    <button
+                        type="button"
+                        className="popup-blue-btn"
+                        onClick={() => popup.current.close()}
+                    >
+                        OK
+                    </button>
+                </div>
+            </dialog>
 
         </div>
     );

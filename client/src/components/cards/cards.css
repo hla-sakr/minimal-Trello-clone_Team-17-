@@ -1,6 +1,3 @@
-
-/* Card Tile */
-
 .card-tile {
     display: block;
     width: 100%;
@@ -105,11 +102,101 @@
     transform: scale(0.98);
 }
 
-/* Responsive */
 
 @media (max-width: 600px) {
     .card-tile {
         padding: 10px;
         font-size: 13px;
     }
+}
+
+
+.card-modal-content > button:first-child,
+.card-modal-content > button.delete-card {
+    background: #0c66e4;
+    color: white;
+}
+
+.card-modal-content > button:first-child:hover,
+.card-modal-content > button.delete-card:hover {
+    background: #0055cc;
+}
+
+/* Card message popup */
+
+.card-message-popup {
+    width: 380px;
+    max-width: calc(100% - 32px);
+    margin: auto;
+    padding: 25px;
+    border: none;
+    border-radius: 12px;
+    background: white;
+    color: #263238;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+}
+
+.card-message-popup::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.card-message-popup h3 {
+    margin: 0 0 16px;
+}
+
+.card-message-popup p {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.card-message-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.card-message-popup .card-message-buttons button {
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card-message-popup .popup-blue-btn {
+    background: #0c66e4;
+}
+
+.card-message-popup .popup-blue-btn:hover {
+    background: #0055cc;
+}
+
+.card-message-popup .popup-red-btn {
+    background: #dc2626;
+}
+
+.card-message-popup .popup-red-btn:hover {
+    background: #b91c1c;
+}
+
+.card-message-popup button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.card-success-icon {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 15px;
+    border: 2px solid #16a34a;
+    border-radius: 50%;
+    color: #16a34a;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
