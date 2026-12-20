@@ -200,3 +200,10 @@
     align-items: center;
     justify-content: center;
 }
+
+
+.card-title-error {
+    color: #dc2626;
+    font-size: 13px;
+    margin: 0;
+}
