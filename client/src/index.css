@@ -1,8 +1,77 @@
-/* client/src/index.css */
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-selected: #E9F2FF;
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #FAFBFC;
+  --bg-hover: #091E420F;
+  --bg-input-disabled: #F7F8F9;
+  --text: #172B4D;
+  --text-muted: #626F86;
+  --border: #DCDFE4;
+  --input-border: #8590A2;
+  --primary: #0C66E4;
+  --bg-input: #ffffff;
+  --btn-bg: #1868DB;
+  --btn-bg-hover: #1558BC;
+  --btn-text: #ffffff;
+  --ok-bg: #DCFFF1;
+  --ok-text: #216E4E;
+  --err-bg: #FFEDEB;
+  --err-text: #AE2E24;
+  --btn-disabled-bg: #091E4224;
+  --btn-disabled-text: #8590A2;
+  --link-purple: #6E5DC6;
+  --bg-hover-solid: #F1F2F4;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-selected: #1C2B41;
+  --bg-page: #1D2125;
+  --bg-surface: #22272B;
+  --bg-subtle: #161A1D;
+  --bg-hover: #A1BDD914;
+  --bg-input-disabled: #2C333A;
+  --text: #B6C2CF;
+  --text-muted: #9FADBC;
+  --border: #38414A;
+  --input-border: #738496;
+  --primary: #579DFF;
+  --bg-input: #22272B;
+  --btn-bg: #579DFF;
+  --btn-bg-hover: #85B8FF;
+  --btn-text: #1D2125;
+  /* Trello uses dark text on its light blue button */
+  --ok-bg: #1C3329;
+  --ok-text: #7EE2B8;
+  --err-bg: #42221F;
+  --err-text: #FD9891;
+  --btn-disabled-bg: #A1BDD914;
+  --btn-disabled-text: #738496;
+  --link-purple: #B8ACF6;
+  --bg-hover-solid: #2C333A;
+  color-scheme: dark;
+  /* makes browser-made parts (scrollbars, date pickers) dark too */
+}
+
 body {
   margin: 0;
   font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #172b4d;
-  background: #fff;
+  color: var(--text);
+  background: var(--bg-page);
+}
+
+input,
+textarea,
+select {
+  background: var(--bg-input);
+  color: var(--text);
+}
+
+::placeholder {
+  color: var(--text-muted);
 }
