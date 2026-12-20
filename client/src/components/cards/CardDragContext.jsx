@@ -1,10 +1,9 @@
-
 import { DragDropContext } from "@hello-pangea/dnd";
 import { moveCard } from "../../api/cards";
 import { moveList } from "../../api/lists";
 
 export default function CardDragContext({
-    children, lists, setLists, token, isMoving, setIsMoving
+    children, lists, setLists, isMoving, setIsMoving
 }) {
 
     function calculatePosition(cards, index) {
@@ -36,8 +35,7 @@ export default function CardDragContext({
         try {
             await moveList(
                 draggableId,
-                newLists.map((list) => list._id),
-                token
+                newLists.map((list) => list._id)
             );
         } catch (error) {
             setLists(lists);
@@ -93,8 +91,7 @@ export default function CardDragContext({
             await moveCard(
                 draggableId,
                 destination.droppableId,
-                position,
-                token
+                position
             );
         } catch (error) {
             setLists(lists);

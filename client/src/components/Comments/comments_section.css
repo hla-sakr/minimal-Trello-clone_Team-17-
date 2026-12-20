@@ -1,0 +1,233 @@
+
+/* Main section */
+.comments-section {
+  width: 100%;
+  margin-top: 20px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: #333;
+}
+
+.comments-heading {
+  margin-bottom: 20px;
+  font-size: 20px;
+  color: #263238;
+}
+
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* Forms */
+.comment-form,
+.edit-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comment-form { margin-bottom: 20px; }
+
+.comment-form textarea,
+.edit-comment-form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5dfe2;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font: inherit;
+  resize: vertical;
+}
+
+.comment-form textarea:focus,
+.edit-comment-form textarea:focus {
+  outline: none;
+  border-color: #48a1ad;
+  background: white;
+}
+
+.edit-comment-form button:first-of-type {
+  background: #48a1ad;
+  color: white;
+  padding: 8px 18px;
+  font-weight: 600;
+}
+
+.edit-comment-form button:last-of-type {
+  background: #f1f3f4;
+  color: #59666a;
+  padding: 8px 18px;
+  border: 1px solid #dce3e5;
+}
+
+.edit-comment-form button:last-of-type:hover {
+  background: #f1f3f4;
+  color: #37474f;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Buttons */
+.comments-section button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.comments-section button:hover:not(:disabled) {
+  background-color: inherit;
+  font-weight: bold;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  transform: translateY(-2px);
+}
+
+.comments-section button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.comment-form button,
+.edit-comment-form button:first-of-type {
+  background: #48a1ad;
+  color: white;
+}
+
+.edit-comment-form button:last-of-type,
+.cancel-modal-btn {
+  background: #e9eeee;
+  color: #444;
+}
+
+/* Comments */
+.comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  background: #f8fbfc;
+  border: 1px solid #e4edef;
+  border-radius: 10px;
+}
+
+.comment-avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #48a1ad;
+  color: white;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.comment-body { flex: 1; min-width: 0; }
+
+.comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #777;
+  font-size: 13px;
+}
+
+.comment-meta strong { color: #263238; }
+
+.comment-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Actions */
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.comment-actions button {
+  padding: 5px 0;
+  background: transparent;
+  color: #64777c;
+}
+
+.comment-actions .liked-btn,
+.comment-actions .liked-btn:hover { color: #e05268; }
+
+.comment-actions .delete-btn,
+.comment-actions .delete-btn:hover { color: #d9534f; }
+
+/* AI summary */
+.summarize-btn {
+  margin-bottom: 15px;
+  background: #e6f4f5;
+  color: #287d89;
+  border: 1px solid #c8e5e8 !important;
+}
+
+.comment-summary {
+  margin: 10px 0 20px;
+  padding: 15px;
+  background: #f1f8f9;
+  border-left: 4px solid #48a1ad;
+  border-radius: 8px;
+}
+
+.comment-summary h4 { margin-top: 0; color: #287d89; }
+
+.comment-summary p { font-size: 14px; line-height: 1.6; }
+
+/* Messages */
+.no-comments { padding: 20px; text-align: center; color: #888; }
+.comments-error { color: #d9534f; font-size: 13px; }
+
+/* Delete modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.delete-modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+}
+
+.delete-modal h3 { color: #263238; }
+.delete-modal p { margin-bottom: 22px; color: #666; font-size: 14px; }
+
+.modal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.confirm-delete-btn { background: #d9534f; color: white; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .comments-section { padding: 12px; }
+  .comment-item { padding: 12px; gap: 9px; }
+}

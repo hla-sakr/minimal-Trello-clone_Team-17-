@@ -1,9 +1,9 @@
-
 import { useEffect, useState } from "react";
 import { updateCard } from "../../api/cards";
+import Comments from "../Comments/comments_section";
 import "./cards.css";
 
-export default function EditCard({ card, token, onCardUpdated }) {
+export default function EditCard({ card, token, onCardUpdated, children })  {
     const [title, setTitle] = useState(card.title);
     const [description, setDescription] = useState(card.description || "");
     const [loading, setLoading] = useState(false);
@@ -22,17 +22,14 @@ export default function EditCard({ card, token, onCardUpdated }) {
         try {
             setLoading(true);
 
-            const updatedCard = await updateCard(
-                card._id,
-                {
-                    title: title.trim(),
-                    description
-                },
-                token
-            );
+            const updatedCard = await updateCard(card._id, {
+                title: title.trim(),
+                description
+            });
 
             onCardUpdated(updatedCard);
             alert("Card updated successfully");
+
         } catch (error) {
             alert(error.response?.data?.message || error.message);
         } finally {
@@ -42,6 +39,7 @@ export default function EditCard({ card, token, onCardUpdated }) {
 
     return (
         <div className="card-form">
+
             <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -54,6 +52,7 @@ export default function EditCard({ card, token, onCardUpdated }) {
                 placeholder="Card description"
             />
 
+            {children}
             <button
                 type="button"
                 onClick={handleUpdate}
@@ -61,6 +60,12 @@ export default function EditCard({ card, token, onCardUpdated }) {
             >
                 {loading ? "Saving..." : "Save"}
             </button>
+
+            <Comments
+                cardId={card._id}
+                token={token}
+            />
+
         </div>
     );
 }
