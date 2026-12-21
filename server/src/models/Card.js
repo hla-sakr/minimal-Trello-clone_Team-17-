@@ -32,5 +32,5 @@ cardSchema.index({ title: "text", description: "text" });
 
 // Create and export the Card model
 // model called Card, based on our schema
-// By default, Mongoose associates it with the cards collection
+//export default so we can import it in other files
 export default mongoose.model("Card", cardSchema);
