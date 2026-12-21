@@ -195,10 +195,10 @@
   background: transparent;
 }
 
-.label-create > button:last-child {
+.label-create>button:last-child {
   flex-shrink: 0;
   margin-left: auto;
-   white-space: nowrap;
+  white-space: nowrap;
 }
 
 .card-form .card-details-panel input[type="datetime-local"] {
@@ -212,6 +212,7 @@
   display: inline-flex;
   align-items: center;
 }
+
 .card-form .card-details-panel button.label-tool {
   position: absolute;
   top: -8px;
@@ -237,14 +238,17 @@
 .card-form .card-details-panel .label-row button.label-tool:nth-child(3) {
   right: -6px;
 }
+
 .card-form .card-details-panel button.label-tool:hover {
   background: #e5e7eb;
   color: #111827;
 }
+
 .card-form .card-details-panel .label-row:hover button.label-tool,
 .card-form .card-details-panel .label-row:focus-within button.label-tool {
   opacity: 1;
 }
+
 .card-form .card-details-panel input[type="checkbox"] {
   width: 16px;
   height: 16px;
@@ -259,8 +263,47 @@
   width: auto;
   margin: 0;
 }
+
 .card-form .card-details-panel .field-error {
   color: #d92d20;
   font-size: 13px;
   margin: 6px 0 0;
+}
+
+/* ================================
+   DARK MODE - CARD DETAILS
+================================ */
+
+[data-theme="dark"] .card-details-backdrop {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .card-details-box {
+  background: #22272b;
+  color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-details-panel h3 {
+  color: #dfe1e6;
+}
+
+[data-theme="dark"] .card-details-panel .person-option {
+  background: #38414a;
+  color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-details-panel .label-on,
+[data-theme="dark"] .card-details-panel .person-on {
+  border-color: #579dff;
+}
+
+[data-theme="dark"] .label-input-box {
+  background: #22272b;
+  border-color: #38414a;
+}
+
+[data-theme="dark"] .card-form .card-details-panel button.label-tool {
+  background: #38414a;
+  color: #b6c2cf;
+  border-color: #738496;
 }

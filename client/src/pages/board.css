@@ -1,4 +1,3 @@
-
 /* Board Page */
 
 .board-page {
@@ -258,7 +257,7 @@
     margin: 15px 0 20px;
 }
 
-.card-modal-content > button {
+.card-modal-content>button {
     float: right;
     background: #dfe1e6;
     color: #172b4d;
@@ -269,7 +268,7 @@
     transition: 0.2s;
 }
 
-.card-modal-content > button:hover {
+.card-modal-content>button:hover {
     background: #c1c7d0;
 }
 
@@ -299,4 +298,98 @@
     .card-modal-content {
         padding: 18px;
     }
+}
+
+/* ================================
+   DARK MODE - BOARD PAGE
+================================ */
+
+[data-theme="dark"] .board-page {
+    color: var(--text);
+}
+
+/* Lists */
+[data-theme="dark"] .board-list {
+    background-color: #101204;
+    color: #b6c2cf;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .list-heading h3 {
+    color: #dfe1e6;
+}
+
+/* List action buttons */
+[data-theme="dark"] .list-actions button,
+[data-theme="dark"] .edit-list-form button {
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .list-actions button:hover,
+[data-theme="dark"] .edit-list-form button:hover {
+    background-color: #2c333a;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .list-actions button:last-child {
+    color: #ff8f73;
+}
+
+[data-theme="dark"] .list-actions button:last-child:hover {
+    background-color: #42221f;
+}
+
+/* Edit list input */
+[data-theme="dark"] .edit-list-form input {
+    background: #22272b;
+    color: #b6c2cf;
+    border-color: #579dff;
+}
+
+/* Add list form */
+[data-theme="dark"] .add-list-form {
+    background: rgba(30, 35, 40, 0.75);
+}
+
+[data-theme="dark"] .add-list-form:hover {
+    background: rgba(40, 45, 50, 0.9);
+}
+
+[data-theme="dark"] .add-list-form input {
+    background: #22272b;
+    color: #b6c2cf;
+    border-color: #38414a;
+}
+
+[data-theme="dark"] .add-list-form input::placeholder {
+    color: #9fadbc;
+}
+
+/* Card modal */
+[data-theme="dark"] .card-modal {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .card-modal-content {
+    background: #22272b;
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-modal-content h2 {
+    color: #dfe1e6;
+}
+
+[data-theme="dark"] .card-modal-content>button {
+    background: #38414a;
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-modal-content>button:hover {
+    background: #45515c;
+}
+
+/* Error */
+[data-theme="dark"] .board-error {
+    background: #42221f;
+    color: #fd9891;
 }
