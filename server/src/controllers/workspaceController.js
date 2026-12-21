@@ -20,20 +20,6 @@ export async function getWorkspaces(req, res) {
   ok(res, workspaces);
 }
 
-// POST /api/workspaces - each user can own only one
-export async function createWorkspace(req, res) {
-  const name = req.body?.name?.trim();
-  if (!name) return fail(res, 400, "Name is required");
-
-  const me = req.user._id;
-  if (await Workspace.exists({ owner: me })) {
-    return fail(res, 400, "You already have a workspace");
-  }
-
-  const workspace = await Workspace.create({ name, owner: me, members: [me] });
-  ok(res, workspace, 201);
-}
-
 // GET /api/workspaces/:id - private workspaces are visible to members only
 export async function getWorkspace(req, res) {
   const workspace = await findWorkspace(req.params.id);
