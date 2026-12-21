@@ -12,10 +12,14 @@ export async function getNotifications(req, res) {
     .sort({ createdAt: -1 })
     .limit(50)
     .populate("actor", "name email avatar")
-    .populate("board", "title background");
+    .populate("board", "title background")
+    .populate("workspace", "name");
 
-  //populate gives null for a deleted board, so we skip those
-  res.json({ success: true, data: notifications.filter((n) => n.board && n.actor) });
+  //populate gives null for a deleted board/workspace, so we skip those
+  const visible = notifications.filter(
+    (n) => n.actor && (n.type === "workspace:added" ? n.workspace : n.board)
+  );
+  res.json({ success: true, data: visible });
 }
 
 // PUT /api/notifications/:id/read  (mark one notification as read)

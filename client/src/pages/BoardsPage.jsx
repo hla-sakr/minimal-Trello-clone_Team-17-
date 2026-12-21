@@ -1,54 +1,73 @@
 //Member(2) - Hla
-//The dashboard: lists the user's boards and lets them create one.
+//The dashboard: lists every workspace the user is in with its boards, and lets them create one.
 import { useEffect, useState } from "react";
-import { getBoards, createBoard } from "../api/boards";
+import { Link } from "react-router-dom";
+import { getWorkspaces, getWorkspace, createWorkspaceBoard } from "../api/workspaces";
 import BoardCard from "../components/boards/BoardCard";
 import CreateBoardForm from "../components/boards/CreateBoardForm";
 import getErrorMessage from "../utils/getErrorMessage";
 import "../components/boards/boards.css";
 
 export default function BoardsPage() {
-    const [boards, setBoards] = useState([]);
+    const [workspaces, setWorkspaces] = useState([]); //[{ workspace, boards }]
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const [creating, setCreating] = useState(false); //is the create popup open?
+    const [creating, setCreating] = useState(null); //id of the workspace whose create popup is open
 
-    //load the boards once, when the page opens
+    //load the workspaces and their boards once, when the page opens
     useEffect(() => {
-        getBoards()
-            .then(setBoards)
+        getWorkspaces()
+            .then((list) => Promise.all(list.map((w) => getWorkspace(w._id))))
+            .then(setWorkspaces)
             .catch((err) => setError(getErrorMessage(err)))
             .finally(() => setLoading(false));
     }, []);
 
-    async function handleCreate(title, background) {
-        const board = await createBoard(title, background);
-        setBoards((prev) => [board, ...prev]); //show it at once, no reload
+    async function handleCreate(workspaceId, title, background) {
+        const board = await createWorkspaceBoard(workspaceId, title, background);
+        //show it at once, no reload
+        setWorkspaces((prev) => prev.map((w) =>
+            w.workspace._id === workspaceId ? { ...w, boards: [board, ...w.boards] } : w
+        ));
     }
 
     if (loading) return <p className="boards-page">Loading...</p>;
 
+    //for workspaces with no boards, we still show the workspace name and the "Create new board" tile
     return (
         <div className="boards-page">
-            <h1>Your boards</h1>
+            <h1>Your workspaces</h1>
             {error && <p className="boards-error">{error}</p>}
 
-            <div className="boards-grid">
-                {boards.map((b) => <BoardCard key={b._id} board={b} />)}
+            {workspaces.map(({ workspace, boards }) => (
+                <section key={workspace._id}>
+                    <h2>
+                        <Link to={`/workspaces/${workspace._id}`} style={{ color: "inherit", textDecoration: "none" }}>
+                            {workspace.name}
+                        </Link>
+                    </h2>
 
-                {/* the "Create new board" tile, always the last one */}
-                <div className="boards-create-wrap">
-                    <button type="button" className="boards-create-tile" onClick={() => setCreating(true)}>
-                        Create new board
-                    </button>
-                    {creating && (
-                        <>
-                            <div className="boards-backdrop" onClick={() => setCreating(false)} />
-                            <CreateBoardForm onCreate={handleCreate} onClose={() => setCreating(false)} />
-                        </>
-                    )}
-                </div>
-            </div>
+                    <div className="boards-grid">
+                        {boards.map((b) => <BoardCard key={b._id} board={b} />)}
+
+                        {/* the "Create new board" tile, always the last one */}
+                        <div className="boards-create-wrap">
+                            <button type="button" className="boards-create-tile" onClick={() => setCreating(workspace._id)}>
+                                Create new board
+                            </button>
+                            {creating === workspace._id && (
+                                <>
+                                    <div className="boards-backdrop" onClick={() => setCreating(null)} />
+                                    <CreateBoardForm
+                                        onCreate={(title, background) => handleCreate(workspace._id, title, background)}
+                                        onClose={() => setCreating(null)}
+                                    />
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            ))}
         </div>
     );
 }

@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     getWorkspaceMembers,
-    addWorkspaceMember
+    addWorkspaceMember,
+    removeWorkspaceMember
 } from "../../api/workspaces";
 import getErrorMessage from "../../utils/getErrorMessage";
 
@@ -11,6 +12,11 @@ export default function WorkspaceMembers({ workspaceId, ownerId, isOwner }) {
     const [email, setEmail] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+
+    // Remove member popup
+    const popup = useRef(null);
+    const [toRemove, setToRemove] = useState(null);
+    const [removing, setRemoving] = useState(false);
 
     // Retrieve workspace members
     useEffect(() => {
@@ -41,6 +47,30 @@ export default function WorkspaceMembers({ workspaceId, ownerId, isOwner }) {
 
         } catch (err) {
             setError(getErrorMessage(err));
+        }
+    }
+
+    function askRemove(member) {
+        setToRemove(member);
+        popup.current.showModal();
+    }
+
+    async function confirmRemove() {
+        if (removing || !toRemove) return;
+
+        setError("");
+        setSuccess("");
+        setRemoving(true);
+
+        try {
+            await removeWorkspaceMember(workspaceId, toRemove._id);
+            setMembers((prev) => prev.filter((m) => m._id !== toRemove._id));
+            setSuccess("Member removed");
+        } catch (err) {
+            setError(getErrorMessage(err));
+        } finally {
+            popup.current?.close();
+            setRemoving(false);
         }
     }
 
@@ -80,12 +110,62 @@ export default function WorkspaceMembers({ workspaceId, ownerId, isOwner }) {
                         <p>{member.email}</p>
                     </div>
 
-                    <span>
-                        {member._id === ownerId ? "Owner" : "Member"}
-                    </span>
+                    <div className="workspace-member-actions">
+                        {isOwner && member._id !== ownerId && (
+                            <button
+                                type="button"
+                                className="workspace-member-remove"
+                                onClick={() => askRemove(member)}
+                                aria-label={`Remove ${member.name}`}
+                                title="Remove member"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+                                </svg>
+                            </button>
+                        )}
+
+                        <span>
+                            {member._id === ownerId ? "Owner" : "Member"}
+                        </span>
+                    </div>
 
                 </div>
             ))}
+
+            <dialog
+                ref={popup}
+                className="workspace-remove-popup"
+                aria-label="Remove member?"
+                onCancel={(e) => {
+                    if (removing) e.preventDefault();
+                }}
+            >
+                <h3>Remove member?</h3>
+
+                <p>Remove {toRemove?.name} from this workspace?</p>
+
+                <div className="workspace-remove-buttons">
+                    <button
+                        type="button"
+                        className="workspace-cancel-btn"
+                        onClick={() => popup.current.close()}
+                        disabled={removing}
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="button"
+                        className="workspace-confirm-btn"
+                        onClick={confirmRemove}
+                        disabled={removing}
+                    >
+                        {removing ? "Removing..." : "Remove"}
+                    </button>
+                </div>
+            </dialog>
 
         </div>
     );
