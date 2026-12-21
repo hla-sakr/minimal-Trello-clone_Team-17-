@@ -3,6 +3,7 @@
 import mongoose from "mongoose";
 import Board from "../models/Board.js";
 import User from "../models/User.js";
+import Notification from "../models/Notification.js"; // NEW: notifications
 //Member 1's real-time helpers: send an event to a board room, and kick a user out of it
 import { emitToBoard, removeUserFromBoardRoom } from "../sockets/index.js";
 
@@ -75,6 +76,7 @@ export async function deleteBoard(req, res) {
   await db.collection("comments").deleteMany({ board: boardId });
   await db.collection("cards").deleteMany({ board: boardId });
   await db.collection("lists").deleteMany({ board: boardId });
+  await db.collection("notifications").deleteMany({ board: boardId }); // NEW: no notification points to a deleted board
   await Board.deleteOne({ _id: boardId }); // Delete the board itself
 
   res.json({ success: true, data: { id: boardId } });
@@ -93,9 +95,18 @@ export async function addMember(req, res) {
   const board = await Board.findOneAndUpdate(
     { _id: req.board._id, members: { $ne: user._id } }, //$ne means not equal.
     { $addToSet: { members: user._id } },
-    { new: true }
+    { returnDocument: "after" }
   );
   if (!board) return fail(res, 400, "User is already a member");
+
+  // NEW: tell the added user. This line is only reached once per user, because
+  // the atomic update above refuses a second add.
+  await Notification.create({
+    recipient: user._id,
+    actor: req.user._id,
+    board: board._id,
+    type: "board:added",
+  });
 
   await board.populate("members", MEMBER_FIELDS);
   //tell every member viewing this board that someone joined
@@ -118,7 +129,7 @@ export async function removeMember(req, res) {
   const board = await Board.findByIdAndUpdate(
     req.board._id,
     { $pull: { members: userId } }, //$pull removes the specified value from an array
-    { new: true }
+    { returnDocument: "after" }
   );
 
   // Unassign the removed user from every card on this board
@@ -126,6 +137,9 @@ export async function removeMember(req, res) {
     { board: board._id },
     { $pull: { members: new mongoose.Types.ObjectId(userId) } }
   );
+
+  // NEW: remove their "you were added" notification, so it can't lead to a board they can no longer open
+  await Notification.deleteMany({ recipient: userId, board: board._id, type: "board:added" });
 
   await board.populate("members", MEMBER_FIELDS);
 

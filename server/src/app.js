@@ -13,6 +13,11 @@ import commentRoutes from "./routes/commentRoutes.js";
 import listRoutes from "./routes/listRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
 import cardRoutes from "./routes/cardRoutes.js";
+
+// ===== MEMBER 2 (Hla): NEW - notifications =====
+import notificationRoutes from "./routes/notificationRoutes.js";
+
+
 // Creates an Express application instance
 const app = express();
 
@@ -54,6 +59,9 @@ app.use("/api", cardRoutes);
 
 // Search routes
 app.use("/api/search", searchRoutes);
+
+// ===== MEMBER 2 (Hla): NEW - notifications =====
+app.use("/api/notifications", notificationRoutes);
 
 
 // 404 for unknown routes
