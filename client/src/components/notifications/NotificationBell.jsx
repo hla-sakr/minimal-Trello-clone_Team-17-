@@ -66,14 +66,19 @@ export default function NotificationBell() {
         load(); //refresh when the user opens the panel
     }
 
-    //clicking a notification marks it as read and opens its board
+    //clicking a notification marks it as read and opens its board or workspace
     function handleOpenItem(n) {
         setOpen(false);
         if (!n.read) {
             setItems((prev) => prev.map((x) => (x._id === n._id ? { ...x, read: true } : x)));
             markNotificationRead(n._id).catch(() => load());
         }
-        navigate(`/boards/${n.board._id}`);
+        if (n.type === "workspace:added") {
+            window.dispatchEvent(new Event("workspace:renamed")); //makes the sidebar reload its list
+            navigate(`/workspaces/${n.workspace._id}`);
+        } else {
+            navigate(`/boards/${n.board._id}`);
+        }
     }
 
     function handleMarkAll() {
@@ -122,33 +127,39 @@ export default function NotificationBell() {
                                 </p>
                             )}
 
-                            {shown.map((n) => (
-                                <button
-                                    type="button"
-                                    key={n._id}
-                                    className={`notif-item${n.read ? "" : " unread"}`}
-                                    onClick={() => handleOpenItem(n)}
-                                >
-                                    <span className="notif-item-board">
-                                        <span
-                                            className="notif-board-color"
-                                            style={{ background: backgroundOf(n.board.background) }}
-                                        />
-                                        {n.board.title}
-                                    </span>
-                                    <span className="notif-item-body">
-                                        <UserAvatar user={n.actor} size={32} />
-                                        <span className="notif-text">
-                                            <span>
-                                                <strong>{n.actor.name}</strong> added you to the board{" "}
-                                                <span className="notif-board-link">{n.board.title}</span>.
-                                            </span>
-                                            <small>{formatDate(n.createdAt)}</small>
+                            {shown.map((n) => {
+                                const isWorkspace = n.type === "workspace:added";
+                                const name = isWorkspace ? n.workspace.name : n.board.title;
+
+                                return (
+                                    <button
+                                        type="button"
+                                        key={n._id}
+                                        className={`notif-item${n.read ? "" : " unread"}`}
+                                        onClick={() => handleOpenItem(n)}
+                                    >
+                                        <span className="notif-item-board">
+                                            <span
+                                                className="notif-board-color"
+                                                style={{ background: backgroundOf(isWorkspace ? "blue" : n.board.background) }}
+                                            />
+                                            {name}
                                         </span>
-                                    </span>
-                                    {!n.read && <span className="notif-dot" />}
-                                </button>
-                            ))}
+                                        <span className="notif-item-body">
+                                            <UserAvatar user={n.actor} size={32} />
+                                            <span className="notif-text">
+                                                <span>
+                                                    <strong>{n.actor.name}</strong> added you to the{" "}
+                                                    {isWorkspace ? "workspace" : "board"}{" "}
+                                                    <span className="notif-board-link">{name}</span>.
+                                                </span>
+                                                <small>{formatDate(n.createdAt)}</small>
+                                            </span>
+                                        </span>
+                                        {!n.read && <span className="notif-dot" />}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 </>
