@@ -23,6 +23,7 @@ const boardSchema = new Schema(
     labels: [{ name: String, color: String }],               // each label gets its own _id, used by member 5
     //optional: the frontend maps this key to a gradient (boardBackgrounds.js). Missing = "blue".
     background: { type: String, default: "blue" },
+    workspace: { type: Schema.Types.ObjectId, ref: "Workspace", default: null }, //! new for workspace
   },
   { timestamps: true } //Add createdAt and updatedAt fields to the schema automatically.
 );

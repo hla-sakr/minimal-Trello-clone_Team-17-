@@ -5,6 +5,7 @@ import cors from "cors";
 
 import authRoutes from "./routes/authRoutes.js";
 import boardRoutes from "./routes/boardRoutes.js";
+import workspaceRoutes from "./routes/workspaceRoutes.js";
 import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
@@ -42,6 +43,7 @@ app.use("/api/auth", authRoutes);
 
 // Board routes
 app.use("/api/boards", boardRoutes);
+app.use("/api/workspaces", workspaceRoutes);
 
 // User routes
 app.use("/api/users", userRoutes);
