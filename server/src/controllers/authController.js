@@ -7,6 +7,8 @@ import { isEmail, passwordError } from "../utils/Email&Pass_validators.js"; //Im
 import cleanUser from "../utils/CleanUser.js";//Imports the function responsible for cleaning the user object before sending it to the frontend
 import { OAuth2Client } from "google-auth-library"; //Imports the Google OAuth2 client library for verifying Google ID tokens
 
+import Workspace from "../models/Workspace.js"; //Every new account gets a starter workspace
+
 //creates a Google OAuth client
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -52,7 +54,12 @@ export async function register(req, res) {
     passwordHash: passwordHash
   });
 
+ //Every new user starts with one workspace, named "Trello workspace".
+  //They can rename it any time from the sidebar; there is no separate "create" step.
+  await Workspace.create({ name: "Trello workspace", owner: user._id, members: [user._id] }); //! for workspace
+
   //Indicates the operation succeeded and returning the user & token to the frontend
+
   res.status(201).json({
     success: true,
     data: {
@@ -144,12 +151,16 @@ export async function googleLogin(req, res) {
   // Step 4: If no account exists, create a new Google account
   if (!user) {
     user = await User.create({
+      
       //Keeps only the first 50 characters Why? Because your User schema limits names to 50 characters
       name: (payload.name || email).slice(0, 50),
       email,
       avatar: payload.picture || "",
       googleId: payload.sub, // Google's unique id for this person
     });
+
+    //Same starter workspace as a normal signup.
+    await Workspace.create({ name: "Trello workspace", owner: user._id, members: [user._id] }); //!for initial startup workspace 
   }
     // Step 5: If the account is already linked to Google
     // make sure it is the SAME Google account.

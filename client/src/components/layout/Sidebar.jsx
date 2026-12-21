@@ -1,49 +1,30 @@
 import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { getWorkspaces, createWorkspace } from "../../api/workspaces";
-import useAuth from "../../hooks/useAuth";
+import { NavLink, useLocation } from "react-router-dom";
+import { getWorkspaces } from "../../api/workspaces";
 import getErrorMessage from "../../utils/getErrorMessage";
 import "./sidebar.css";
 
 export default function Sidebar() {
-    const { user } = useAuth();
     const { pathname } = useLocation();
-    const navigate = useNavigate();
     const [list, setList] = useState([]);
-    const [name, setName] = useState("");
     const [error, setError] = useState("");
 
-useEffect(() => {
+    useEffect(() => {
 
-    function refreshWorkspaces() {
-        getWorkspaces()
-            .then(setList)
-            .catch((e) => setError(getErrorMessage(e)));
-    }
-
-    refreshWorkspaces();
-
-    window.addEventListener("workspace:renamed", refreshWorkspaces);
-
-    return () => {
-        window.removeEventListener("workspace:renamed", refreshWorkspaces);
-    };
-}, [pathname]);
-
-    const ownsOne = list.some((w) => w.owner === (user._id || user.id));
-
-    async function handleCreate(e) {
-        e.preventDefault();
-        if (!name.trim()) return;
-        try {
-            const ws = await createWorkspace(name);
-            setName("");
-            setError("");
-            navigate(`/workspaces/${ws._id}`);
-        } catch (err) {
-            setError(getErrorMessage(err));
+        function refreshWorkspaces() {
+            getWorkspaces()
+                .then(setList)
+                .catch((e) => setError(getErrorMessage(e)));
         }
-    }
+
+        refreshWorkspaces();
+
+        window.addEventListener("workspace:renamed", refreshWorkspaces);
+
+        return () => {
+            window.removeEventListener("workspace:renamed", refreshWorkspaces);
+        };
+    }, [pathname]);
 
     return (
         <aside className="sidebar">
@@ -56,13 +37,6 @@ useEffect(() => {
                     <NavLink to={`/workspaces/${w._id}/members`} className="sidebar-link">Members</NavLink>
                 </details>
             ))}
-            {!ownsOne && (
-                <form onSubmit={handleCreate}>
-                    <input value={name} onChange={(e) => setName(e.target.value)}
-                        placeholder="Workspace name" aria-label="Workspace name" maxLength={50} />
-                    <button className="sidebar-btn">Create workspace</button>
-                </form>
-            )}
             {error && <p className="sidebar-error">{error}</p>}
         </aside>
     );
