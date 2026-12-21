@@ -7,7 +7,7 @@ import { GoogleLogin } from "@react-oauth/google";
 //Gives this component access to googleLogin from AuthProvider
 import useAuth from "../../hooks/useAuth";
 import "./auth.css";
-import googleLogo from "../../../public/google-logo.svg";
+import googleLogo from "/google-logo.svg?url";
 
 //heading: Controls the text displayed above the button
 //onError: A function supplied by the parent component to display an error
