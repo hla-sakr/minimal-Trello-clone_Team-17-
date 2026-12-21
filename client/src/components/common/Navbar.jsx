@@ -16,6 +16,9 @@ import useTheme from "../../hooks/useTheme";
 import Logo from "./Logo";
 import UserAvatar from "./UserAvatar";
 import BoardSearch from "./BoardSearch";
+// ===== MEMBER 2 (Hla): NEW - notification bell =====
+import NotificationBell from "../notifications/NotificationBell";
+// ===== END MEMBER 2 =====
 import "./navbar.css";
 import "./BoardSearch.css";
 
@@ -52,6 +55,10 @@ export default function Navbar() {
 
             {/* Displays the user's avatar inside a button */}
             <div className="navbar-right">
+                {/* ===== MEMBER 2 (Hla): NEW - notification bell (shows who added you to a board) ===== */}
+                <NotificationBell />
+                {/* ===== END MEMBER 2 ===== */}
+
                 <button className="navbar-avatar-btn" onClick={() => setOpen(!open)}>
                     <UserAvatar user={user} size={32} />
                 </button>
