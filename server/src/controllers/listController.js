@@ -6,14 +6,20 @@ import Comment from "../models/Comment.js";
 import { getBoardForMember } from "../middleware/boardAccess.js";
 import { emitToBoard } from "../sockets/index.js";
 
+// ==================================================
+// 1. CREATE LIST
+// Creates a new List inside a specific Board
+// ==================================================
 
-// 1. Create List
 export async function createList(req, res) {
   try {
-    const { boardId } = req.params; //get id from url
-    const { title } = req.body || {}; //get title from body(request from user)
+    // Get the Board ID from URL parameters
+    const { boardId } = req.params;
 
-    // check if id is valid objectid
+    // Get the List title from the request body
+    const { title } = req.body || {};
+
+    // Validate the MongoDB ObjectId format
     if (!mongoose.isValidObjectId(boardId)) {
       return res.status(400).json({
         success: false,
@@ -21,7 +27,7 @@ export async function createList(req, res) {
       });
     }
 
-    // check if title is valid
+    // Validate the title: it must be a non-empty string
     if (typeof title !== "string" || !title.trim()) {
       return res.status(400).json({
         success: false,
@@ -29,33 +35,35 @@ export async function createList(req, res) {
       });
     }
 
-    // check if user is member of this board
+    // Check if the current user has access to this Board
     const board = await getBoardForMember(boardId, req.user._id);
 
-    // get last list position in this board and add 1 to get new list position
+    // Find the last List in this Board using descending position order
     const lastList = await List.findOne({
       board: boardId
     }).sort({ position: -1 });
 
+    // Assign the next position, or 0 if this is the first List
     const position = lastList ? lastList.position + 1 : 0;
 
-    // create new list
+    // Create and save the new List in MongoDB
     const list = await List.create({
       board: board._id,
       title: title.trim(),
       position: position
     });
 
-    // send event to all users in this board
+    // Notify all connected users in this Board using Socket.IO
     emitToBoard(board._id, "list:created", list);
 
+    // Return 201 because a new resource was created
     return res.status(201).json({
       success: true,
       data: list
     });
 
-    // if error
   } catch (error) {
+    // Return the error status, or 500 for unexpected server errors
     return res.status(error.status || 500).json({
       success: false,
       message: error.message
@@ -64,13 +72,17 @@ export async function createList(req, res) {
 }
 
 
+// ==================================================
+// 2. GET LISTS
+// Gets all Lists and their Cards inside a specific Board
+// ==================================================
 
-// 2. Get Lists
 export async function getLists(req, res) {
   try {
-    const { boardId } = req.params; //get id from url
+    // Get the Board ID from URL parameters
+    const { boardId } = req.params;
 
-    // check if id is valid objectid
+    // Validate the MongoDB ObjectId format
     if (!mongoose.isValidObjectId(boardId)) {
       return res.status(400).json({
         success: false,
@@ -78,35 +90,45 @@ export async function getLists(req, res) {
       });
     }
 
-    // check if user is member of this board
+    // Make sure the current user is a member of this Board
     await getBoardForMember(boardId, req.user._id);
 
-    // get all lists of this board and sort them by position
+    // Find all Lists belonging to this Board
+    // Sort them by position in ascending order
     const lists = await List.find({
       board: boardId
     }).sort({ position: 1 });
 
-    // get all cards of each list and add them to the list object
+    // Create an array to store Lists together with their Cards
     const listsWithCards = [];
 
+    // Loop through every List
     for (const list of lists) {
+
+      // Get all Cards belonging to the current List
+      // Sort Cards by their position
       const cards = await Card.find({
         list: list._id
       }).sort({ position: 1 });
 
+      // Convert the Mongoose document into a normal JavaScript object
       const listData = list.toObject();
+
+      // Add the Cards array to the List object
       listData.cards = cards;
 
+      // Add the updated List object to the result array
       listsWithCards.push(listData);
     }
 
+    // Return all Lists with their Cards
     return res.status(200).json({
       success: true,
       data: listsWithCards
     });
 
-    // if error
   } catch (error) {
+    // Handle errors and return an appropriate status code
     return res.status(error.status || 500).json({
       success: false,
       message: error.message
@@ -115,14 +137,20 @@ export async function getLists(req, res) {
 }
 
 
+// ==================================================
+// 3. UPDATE LIST
+// Updates the title of an existing List
+// ==================================================
 
-// 3. Update List
 export async function updateList(req, res) {
   try {
-    const { id } = req.params; //get id from url
-    const { title } = req.body || {}; //get title from body(request from user)
+    // Get the List ID from URL parameters
+    const { id } = req.params;
 
-    // check if id is valid objectid
+    // Get the new title from the request body
+    const { title } = req.body || {};
+
+    // Validate the List ID
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -130,7 +158,7 @@ export async function updateList(req, res) {
       });
     }
 
-    // check if title is valid
+    // Make sure the new title is a non-empty string
     if (typeof title !== "string" || !title.trim()) {
       return res.status(400).json({
         success: false,
@@ -138,9 +166,10 @@ export async function updateList(req, res) {
       });
     }
 
-    // find list by id
+    // Find the List by its ID in MongoDB
     const list = await List.findById(id);
 
+    // Return 404 if the List does not exist
     if (!list) {
       return res.status(404).json({
         success: false,
@@ -148,25 +177,26 @@ export async function updateList(req, res) {
       });
     }
 
-    // check if user is member of this board
+    // Check if the current user has access to the Board containing this List
     await getBoardForMember(list.board, req.user._id);
 
-    // update list title
+    // Update the List title and remove extra spaces
     list.title = title.trim();
 
-    // save list
+    // Save the changes to MongoDB
     await list.save();
 
-    // send event to all users in this board
+    // Notify other users that the List was updated
     emitToBoard(list.board, "list:updated", list);
 
+    // Return the updated List
     return res.status(200).json({
       success: true,
       data: list
     });
 
-    // if error
   } catch (error) {
+    // Handle errors and return an appropriate status code
     return res.status(error.status || 500).json({
       success: false,
       message: error.message
@@ -175,13 +205,17 @@ export async function updateList(req, res) {
 }
 
 
+// ==================================================
+// 4. DELETE LIST
+// Deletes a List and its related Cards and Comments
+// ==================================================
 
-// 4. Delete List
 export async function deleteList(req, res) {
   try {
-    const { id } = req.params; //get id from url
+    // Get the List ID from URL parameters
+    const { id } = req.params;
 
-    // check if id is valid objectid
+    // Validate the List ID
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -189,9 +223,10 @@ export async function deleteList(req, res) {
       });
     }
 
-    // find list by id
+    // Find the List that should be deleted
     const list = await List.findById(id);
 
+    // Return 404 if the List does not exist
     if (!list) {
       return res.status(404).json({
         success: false,
@@ -199,41 +234,43 @@ export async function deleteList(req, res) {
       });
     }
 
-    // check if user is member of this board
+    // Check if the current user has access to the Board
     await getBoardForMember(list.board, req.user._id);
 
-    // get all cards in this list
+    // Get all Cards that belong to this List
     const cards = await Card.find({
       list: list._id
     });
 
-    // delete all comments of each card
+    // Delete all Comments related to each Card
     for (const card of cards) {
       await Comment.deleteMany({
         card: card._id
       });
     }
 
-    // delete all cards in this list
+    // Delete all Cards belonging to this List
     await Card.deleteMany({
       list: list._id
     });
 
-    // delete the list
+    // Delete the List itself
     await List.findByIdAndDelete(id);
 
-    // send event to all users in this board
+    // Notify other users that the List was deleted
+    // Only the deleted List ID is needed by the Frontend
     emitToBoard(list.board, "list:deleted", {
       _id: list._id
     });
 
+    // Return a success message
     return res.status(200).json({
       success: true,
       message: "List deleted successfully"
     });
 
-    // if error
   } catch (error) {
+    // Handle errors and return an appropriate status code
     return res.status(error.status || 500).json({
       success: false,
       message: error.message
@@ -242,14 +279,20 @@ export async function deleteList(req, res) {
 }
 
 
+// ==================================================
+// 5. MOVE LIST
+// Changes the order of Lists inside the same Board
+// ==================================================
 
-// 5. Move List
 export async function moveList(req, res) {
   try {
-    const { id } = req.params; //get idlist from url
-    const { listIds } = req.body || {}; //get new list order from body(request from user)
+    // Get the ID of the moved List from URL parameters
+    const { id } = req.params;
 
-    // check if id is valid objectid
+    // Get the new order of all Lists from the request body
+    const { listIds } = req.body || {};
+
+    // Validate the moved List ID
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
@@ -257,7 +300,7 @@ export async function moveList(req, res) {
       });
     }
 
-    // check if listIds is a valid array
+    // Make sure listIds is a non-empty array
     if (!Array.isArray(listIds) || listIds.length === 0) {
       return res.status(400).json({
         success: false,
@@ -265,7 +308,7 @@ export async function moveList(req, res) {
       });
     }
 
-    // check if all list ids are valid objectids
+    // Validate every List ID in the array
     for (const listId of listIds) {
       if (!mongoose.isValidObjectId(listId)) {
         return res.status(400).json({
@@ -275,9 +318,10 @@ export async function moveList(req, res) {
       }
     }
 
-    // find the moved list by id
+    // Find the List that was moved
     const movedList = await List.findById(id);
 
+    // Return 404 if the List does not exist
     if (!movedList) {
       return res.status(404).json({
         success: false,
@@ -285,15 +329,15 @@ export async function moveList(req, res) {
       });
     }
 
-    // check if user is member of this board
+    // Check if the current user has access to this Board
     const board = await getBoardForMember(movedList.board, req.user._id);
 
-    // get all lists of this board
+    // Get all Lists belonging to this Board
     const boardLists = await List.find({
       board: board._id
     });
 
-    // check if the number of lists is correct
+    // The new order must contain exactly the same number of Lists
     if (listIds.length !== boardLists.length) {
       return res.status(400).json({
         success: false,
@@ -301,7 +345,7 @@ export async function moveList(req, res) {
       });
     }
 
-    // check if all lists belong to this board
+    // Make sure every List in this Board exists in the new order
     for (const list of boardLists) {
       if (!listIds.includes(list._id.toString())) {
         return res.status(400).json({
@@ -311,30 +355,35 @@ export async function moveList(req, res) {
       }
     }
 
-    // update position of each list according to its new index
+    // Update each List position according to its new array index
     for (let i = 0; i < listIds.length; i++) {
+
+      // Find the List using its ID
       const list = await List.findById(listIds[i]);
 
+      // Use the array index as the new position
       list.position = i;
 
+      // Save the updated position in MongoDB
       await list.save();
     }
 
-    // get all lists after updating their positions
+    // Get all Lists again, sorted by their new positions
     const updatedLists = await List.find({
       board: board._id
     }).sort({ position: 1 });
 
-    // send event to all users in this board
+    // Notify other users about the new order
     emitToBoard(board._id, "list:moved", updatedLists);
 
+    // Return the updated Lists
     return res.status(200).json({
       success: true,
       data: updatedLists
     });
 
-    // if error
   } catch (error) {
+    // Handle errors and return an appropriate status code
     return res.status(error.status || 500).json({
       success: false,
       message: error.message
