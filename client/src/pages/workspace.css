@@ -1,0 +1,27 @@
+.workspace-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.workspace-edit-btn {
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.workspace-edit-btn:hover {
+    color: var(--text);
+}
+
+.workspace-name-form input {
+    font-size: 22px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border: 2px solid var(--primary);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 400px;
+}
