@@ -45,6 +45,7 @@ const fail = (...codes) => {
     401: "Unauthorized",
     403: "Forbidden",
     404: "NotFound",
+    429: "TooManyRequests",
   };
   const result = {};
   codes.forEach((code) => {
@@ -72,7 +73,9 @@ const swaggerDocument = {
   },
   servers: [{ url: "http://localhost:5000" }],
   tags: [
-    { name: "Auth", description: "Register, login and profile" },
+    { name: "Auth", description: "Register, login, Google login and profile" },
+    { name: "Workspaces", description: "Workspaces that group boards and members" },
+    { name: "Notifications", description: "Notifications of the logged in user" },
     { name: "Boards", description: "Boards and board members" },
     { name: "Lists", description: "Lists inside a board" },
     { name: "Cards", description: "Cards inside a list" },
@@ -100,11 +103,35 @@ const swaggerDocument = {
     "/api/auth/login": {
       post: {
         tags: ["Auth"],
-        summary: "Log in and get a token",
+        summary: "Log in and get a token (rate limited)",
         security: [],
         requestBody: body(
           { email: str("sarah@mail.com"), password: str("123456") },
           ["email", "password"]
+        ),
+        responses: { 200: ok(ref("AuthResult"), "User and token"), ...fail(400, 401, 429) },
+      },
+    },
+    "/api/auth/check-email": {
+      post: {
+        tags: ["Auth"],
+        summary: "Check an email before registering (rate limited). Answer shape not confirmed",
+        security: [],
+        requestBody: body({ email: str("sarah@mail.com") }, ["email"]),
+        responses: {
+          200: ok({ type: "object" }, "Result of the check (shape to be confirmed by the owner)"),
+          ...fail(400, 429),
+        },
+      },
+    },
+    "/api/auth/google": {
+      post: {
+        tags: ["Auth"],
+        summary: "Log in with Google. Body field name not confirmed",
+        security: [],
+        requestBody: body(
+          { credential: str("google id token") },
+          ["credential"]
         ),
         responses: { 200: ok(ref("AuthResult"), "User and token"), ...fail(400, 401) },
       },
@@ -392,6 +419,14 @@ const swaggerDocument = {
         responses: { 200: ok(idOnly), ...fail(401, 403, 404) },
       },
     },
+    "/api/comments/{id}/like": {
+      post: {
+        tags: ["Comments"],
+        summary: "Like a comment, or remove my like if I already liked it (toggle)",
+        parameters: [p("id", "Comment id")],
+        responses: { 200: ok(ref("Comment"), "Updated comment (shape to be confirmed)"), ...fail(401, 403, 404) },
+      },
+    },
     "/api/search": {
       get: {
         tags: ["Search"],
@@ -415,6 +450,92 @@ const swaggerDocument = {
           ),
           ...fail(400, 401),
         },
+      },
+    },
+
+    // ===== Notifications =====
+    "/api/notifications": {
+      get: {
+        tags: ["Notifications"],
+        summary: "Get my notifications",
+        responses: { 200: ok(list("Notification")), ...fail(401) },
+      },
+    },
+    "/api/notifications/read-all": {
+      put: {
+        tags: ["Notifications"],
+        summary: "Mark all my notifications as read",
+        responses: { 200: ok({ type: "object" }, "Done (shape to be confirmed)"), ...fail(401) },
+      },
+    },
+    "/api/notifications/{id}/read": {
+      put: {
+        tags: ["Notifications"],
+        summary: "Mark one notification as read",
+        parameters: [p("id", "Notification id")],
+        responses: { 200: ok(ref("Notification")), ...fail(401, 404) },
+      },
+    },
+
+    // ===== Workspaces =====
+    "/api/workspaces": {
+      get: {
+        tags: ["Workspaces"],
+        summary: "Get my workspaces",
+        responses: { 200: ok(list("Workspace")), ...fail(401) },
+      },
+    },
+    "/api/workspaces/{id}": {
+      get: {
+        tags: ["Workspaces"],
+        summary: "Get one workspace",
+        parameters: [p("id", "Workspace id")],
+        responses: { 200: ok(ref("Workspace")), ...fail(401, 403, 404) },
+      },
+      patch: {
+        tags: ["Workspaces"],
+        summary: "Rename a workspace. Body field name not confirmed",
+        parameters: [p("id", "Workspace id")],
+        requestBody: body({ name: str("My workspace") }, ["name"]),
+        responses: { 200: ok(ref("Workspace")), ...fail(400, 401, 403, 404) },
+      },
+    },
+    "/api/workspaces/{id}/boards": {
+      post: {
+        tags: ["Workspaces"],
+        summary: "Create a new board inside a workspace",
+        parameters: [p("id", "Workspace id")],
+        requestBody: body({ title: str("My board") }, ["title"]),
+        responses: { 200: ok(ref("Board")), ...fail(400, 401, 403, 404) },
+      },
+    },
+    "/api/workspaces/{id}/boards/{boardId}": {
+      put: {
+        tags: ["Workspaces"],
+        summary: "Add an existing board to a workspace",
+        parameters: [p("id", "Workspace id"), p("boardId", "Board id")],
+        responses: { 200: ok(ref("Workspace")), ...fail(400, 401, 403, 404) },
+      },
+      delete: {
+        tags: ["Workspaces"],
+        summary: "Remove a board from a workspace (the board is not deleted)",
+        parameters: [p("id", "Workspace id"), p("boardId", "Board id")],
+        responses: { 200: ok(ref("Workspace")), ...fail(401, 403, 404) },
+      },
+    },
+    "/api/workspaces/{id}/members": {
+      get: {
+        tags: ["Workspaces"],
+        summary: "Get the members of a workspace",
+        parameters: [p("id", "Workspace id")],
+        responses: { 200: ok(list("User")), ...fail(401, 403, 404) },
+      },
+      post: {
+        tags: ["Workspaces"],
+        summary: "Add a member to a workspace by email. Body field name not confirmed",
+        parameters: [p("id", "Workspace id")],
+        requestBody: body({ email: str("friend@mail.com") }, ["email"]),
+        responses: { 200: ok(ref("Workspace")), ...fail(400, 401, 403, 404) },
       },
     },
   },
@@ -491,6 +612,25 @@ const swaggerDocument = {
           createdAt: { type: "string" },
         },
       },
+      Workspace: {
+        type: "object",
+        properties: {
+          _id: { type: "string" },
+          name: { type: "string" },
+          owner: { type: "string" },
+          members: { type: "array", items: { type: "string" } },
+          boards: { type: "array", items: { type: "string" } },
+        },
+      },
+      Notification: {
+        type: "object",
+        properties: {
+          _id: { type: "string" },
+          message: { type: "string" },
+          read: { type: "boolean" },
+          createdAt: { type: "string" },
+        },
+      },
       Error: {
         type: "object",
         properties: {
@@ -514,6 +654,10 @@ const swaggerDocument = {
       },
       NotFound: {
         description: "Not found",
+        content: { "application/json": { schema: ref("Error") } },
+      },
+      TooManyRequests: {
+        description: "Too many requests, try again later (rate limit)",
         content: { "application/json": { schema: ref("Error") } },
       },
     },
