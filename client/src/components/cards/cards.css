@@ -1,27 +1,67 @@
+/* Card Tile - Trello Style */
+
 .card-tile {
     display: block;
     width: 100%;
     background: #ffffff;
     color: #172b4d;
-    border: 2px solid transparent;
-    border-radius: 9px;
-    padding: 12px;
-    margin-bottom: 9px;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
     text-align: left;
     font-size: 14px;
-    font-weight: 500;
-    line-height: 1.5;
+    font-weight: 400;
+    line-height: 1.4;
     cursor: pointer;
     box-sizing: border-box;
-    box-shadow: 0 1px 2px rgba(9, 30, 66, 0.15);
-    transition: 0.2s ease;
+    box-shadow: 0 1px 1px rgba(9, 30, 66, 0.15);
+    transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .card-tile:hover {
-    background: #f8faff;
-    border-color: #579dff;
-    box-shadow: 0 3px 7px rgba(9, 30, 66, 0.18);
-    transform: translateY(-2px);
+    background: #f8f9fa;
+    box-shadow: 0 2px 5px rgba(9, 30, 66, 0.2);
+}
+
+/* Card Title */
+
+.card-tile-title {
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 3px;
+}
+
+/* Labels */
+
+.card-tile-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 7px;
+}
+
+/* Due Date and Members */
+
+.card-tile-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.card-tile-members {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.card-tile-members>* {
+    margin-left: -4px;
+    border: 2px solid white;
+    border-radius: 50%;
 }
 
 /* Card Form */
@@ -102,27 +142,20 @@
     transform: scale(0.98);
 }
 
+/* Card Modal Buttons */
 
-@media (max-width: 600px) {
-    .card-tile {
-        padding: 10px;
-        font-size: 13px;
-    }
-}
-
-
-.card-modal-content > button:first-child,
-.card-modal-content > button.delete-card {
+.card-modal-content>button:first-child,
+.card-modal-content>button.delete-card {
     background: #0c66e4;
     color: white;
 }
 
-.card-modal-content > button:first-child:hover,
-.card-modal-content > button.delete-card:hover {
+.card-modal-content>button:first-child:hover,
+.card-modal-content>button.delete-card:hover {
     background: #0055cc;
 }
 
-/* Card message popup */
+/* Card Message Popup */
 
 .card-message-popup {
     width: 380px;
@@ -201,9 +234,185 @@
     justify-content: center;
 }
 
+/* Card Title Error */
 
 .card-title-error {
     color: #dc2626;
     font-size: 13px;
     margin: 0;
 }
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .card-tile {
+        padding: 9px;
+        font-size: 13px;
+    }
+}
+
+/* ================================
+   DARK MODE - CARDS
+================================ */
+
+[data-theme="dark"] .card-tile {
+    background: #22272b;
+    color: #b6c2cf;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .card-tile:hover {
+    background: #2c333a;
+}
+
+/* Card forms */
+[data-theme="dark"] .card-form input,
+[data-theme="dark"] .card-form textarea {
+    background: #22272b;
+    color: #b6c2cf;
+    border-color: #38414a;
+}
+
+[data-theme="dark"] .card-form input::placeholder,
+[data-theme="dark"] .card-form textarea::placeholder {
+    color: #9fadbc;
+}
+
+/* Message popup */
+[data-theme="dark"] .card-message-popup {
+    background: #22272b;
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-message-popup h3 {
+    color: #dfe1e6;
+}
+
+[data-theme="dark"] .card-message-popup p {
+    color: #9fadbc;
+}
+
+
+/* =====================================
+   TRELLO-STYLE DARK CARDS
+===================================== */
+
+[data-theme="dark"] .card-tile {
+    display: block;
+    width: 100%;
+
+    background: #242628;
+    color: #b6c2cf;
+
+    border: none;
+    border-radius: 9px;
+
+    padding: 10px 12px;
+    margin-bottom: 8px;
+
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.45;
+
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+    transition: background 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+[data-theme="dark"] .card-tile:hover {
+    background: #2c333a;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .card-tile-title {
+    color: #b6c2cf;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+[data-theme="dark"] .card-tile-members > * {
+    border-color: #242628;
+}
+
+/* Labels */
+[data-theme="dark"] .card-tile-labels {
+    margin-bottom: 8px;
+}
+
+/* Due date and members */
+[data-theme="dark"] .card-tile-badges {
+    margin-top: 12px;
+}
+
+/* Add card form */
+[data-theme="dark"] .add-card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+[data-theme="dark"] .add-card-form input {
+    width: 100%;
+    padding: 10px;
+
+    background: #22272b;
+    color: #b6c2cf;
+
+    border: 1px solid #38414a;
+    border-radius: 7px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+[data-theme="dark"] .add-card-form input:focus {
+    border-color: #579dff;
+}
+
+[data-theme="dark"] .add-card-form button {
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+
+    background: #0c66e4;
+    color: white;
+
+    cursor: pointer;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .add-card-form button:hover {
+    background: #0055cc;
+}
+
+[data-theme="dark"] .add-card-trigger {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    width: 100%;
+    padding: 8px 7px;
+    margin-top: 3px;
+
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: #b6c2cf;
+    text-align: left;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+[data-theme="dark"] .add-card-trigger:hover {
+    background: #2c333a;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .add-card-error {
+    color: #ff8f73;
+    font-size: 12px;
+}
+

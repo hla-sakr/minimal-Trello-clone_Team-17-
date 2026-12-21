@@ -17,7 +17,8 @@ import cardRoutes from "./routes/cardRoutes.js";
 
 // ===== MEMBER 2 (Hla): NEW - notifications =====
 import notificationRoutes from "./routes/notificationRoutes.js";
-
+import swaggerUi from "swagger-ui-express";
+import swaggerDocument from "./swagger.js";
 
 // Creates an Express application instance
 const app = express();
@@ -46,7 +47,7 @@ app.use("/api/workspaces", workspaceRoutes);
 
 // User routes
 app.use("/api/users", userRoutes);
-
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 // Card details routes
 app.use("/api", cardDetailsRoutes);
 

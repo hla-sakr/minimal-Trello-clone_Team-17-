@@ -1,12 +1,12 @@
-
 /* Board Page */
 
 .board-page {
     min-height: calc(100vh - 70px);
     padding: 25px;
-    background: linear-gradient(135deg, #0079bf, #5067c5);
+    background: transparent;
     box-sizing: border-box;
     overflow-x: hidden;
+    color: #172b4d;
 }
 
 /* Board Header */
@@ -20,7 +20,7 @@
 .board-lists {
     display: flex;
     align-items: flex-start;
-    gap: 18px;
+    gap: 12px;
     overflow-x: auto;
     padding: 20px 5px 25px;
     min-height: 300px;
@@ -29,17 +29,21 @@
 /* Scrollbar */
 
 .board-lists::-webkit-scrollbar {
-    height: 10px;
+    height: 12px;
 }
 
 .board-lists::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.18);
     border-radius: 10px;
 }
 
 .board-lists::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.45);
     border-radius: 10px;
+}
+
+.board-lists::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.65);
 }
 
 /* Lists Drag Area */
@@ -47,7 +51,7 @@
 .lists-droppable {
     display: flex;
     align-items: flex-start;
-    gap: 18px;
+    gap: 12px;
     min-height: 200px;
     flex: 0 0 auto;
 }
@@ -57,14 +61,28 @@
 .board-list {
     background-color: #f1f2f4;
     border-radius: 12px;
-    width: 290px;
-    min-width: 290px;
+    width: 272px;
+    min-width: 272px;
     max-height: calc(100vh - 160px);
-    padding: 12px;
+    padding: 10px;
     box-sizing: border-box;
     flex-shrink: 0;
     overflow-y: auto;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.board-list:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+}
+
+/* List Dragging */
+
+.board-list.list-dragging {
+    transform: rotate(2deg);
+    box-shadow: 0 12px 25px rgba(9, 30, 66, 0.3);
+    opacity: 0.95;
+    cursor: grabbing;
 }
 
 /* List Heading */
@@ -75,11 +93,12 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 12px;
+    padding: 3px;
 }
 
 .list-heading h3 {
     color: #172b4d;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     margin: 4px;
     overflow-wrap: anywhere;
@@ -94,28 +113,35 @@
 
 .list-actions {
     display: flex;
-    gap: 5px;
+    gap: 4px;
+    flex-shrink: 0;
 }
 
 .list-actions button,
 .edit-list-form button {
     border: none;
     border-radius: 6px;
-    padding: 6px 10px;
+    padding: 6px 9px;
     cursor: pointer;
-    background-color: #dfe1e6;
-    color: #172b4d;
+    background-color: transparent;
+    color: #44546f;
     font-size: 12px;
+    font-weight: 500;
     transition: 0.2s;
 }
 
 .list-actions button:hover,
 .edit-list-form button:hover {
-    background-color: #c1c7d0;
+    background-color: #dfe1e6;
+    color: #172b4d;
 }
 
 .list-actions button:last-child {
     color: #c9372c;
+}
+
+.list-actions button:last-child:hover {
+    background-color: #ffebe6;
 }
 
 /* Edit List */
@@ -134,6 +160,7 @@
     border-radius: 7px;
     outline: none;
     box-sizing: border-box;
+    font-size: 14px;
 }
 
 /* Add List */
@@ -143,17 +170,17 @@
     flex-direction: column;
     gap: 10px;
     background: rgba(255, 255, 255, 0.25);
-    padding: 14px;
+    padding: 12px;
     border-radius: 12px;
-    width: 290px;
-    min-width: 290px;
+    width: 272px;
+    min-width: 272px;
     box-sizing: border-box;
     flex-shrink: 0;
-    transition: 0.2s;
+    transition: background 0.2s;
 }
 
 .add-list-form:hover {
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.4);
 }
 
 .add-list-form input {
@@ -163,10 +190,12 @@
     border-radius: 7px;
     box-sizing: border-box;
     outline: none;
+    font-size: 14px;
 }
 
 .add-list-form input:focus {
     border-color: #0c66e4;
+    box-shadow: 0 0 0 2px rgba(12, 102, 228, 0.15);
 }
 
 .add-list-form button {
@@ -195,18 +224,32 @@
     align-items: center;
     padding: 20px;
     z-index: 1000;
+    backdrop-filter: blur(2px);
 }
 
 .card-modal-content {
     background: #f4f5f7;
     width: 100%;
-    max-width: 550px;
+    max-width: 600px;
     max-height: 85vh;
     overflow-y: auto;
     padding: 25px;
     border-radius: 14px;
     box-sizing: border-box;
     box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+    animation: modalAppear 0.2s ease-out;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .card-modal-content h2 {
@@ -214,16 +257,18 @@
     margin: 15px 0 20px;
 }
 
-.card-modal-content > button {
+.card-modal-content>button {
     float: right;
     background: #dfe1e6;
+    color: #172b4d;
     border: none;
     padding: 8px 13px;
     border-radius: 7px;
     cursor: pointer;
+    transition: 0.2s;
 }
 
-.card-modal-content > button:hover {
+.card-modal-content>button:hover {
     background: #c1c7d0;
 }
 
@@ -254,3 +299,224 @@
         padding: 18px;
     }
 }
+
+/* ================================
+   DARK MODE - BOARD PAGE
+================================ */
+
+[data-theme="dark"] .board-page {
+    color: var(--text);
+}
+
+/* Lists */
+[data-theme="dark"] .board-list {
+    background-color: #101204;
+    color: #b6c2cf;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .list-heading h3 {
+    color: #dfe1e6;
+}
+
+/* List action buttons */
+[data-theme="dark"] .list-actions button,
+[data-theme="dark"] .edit-list-form button {
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .list-actions button:hover,
+[data-theme="dark"] .edit-list-form button:hover {
+    background-color: #2c333a;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .list-actions button:last-child {
+    color: #ff8f73;
+}
+
+[data-theme="dark"] .list-actions button:last-child:hover {
+    background-color: #42221f;
+}
+
+/* Edit list input */
+[data-theme="dark"] .edit-list-form input {
+    background: #22272b;
+    color: #b6c2cf;
+    border-color: #579dff;
+}
+
+/* Add list form */
+[data-theme="dark"] .add-list-form {
+    background: rgba(30, 35, 40, 0.75);
+}
+
+[data-theme="dark"] .add-list-form:hover {
+    background: rgba(40, 45, 50, 0.9);
+}
+
+[data-theme="dark"] .add-list-form input {
+    background: #22272b;
+    color: #b6c2cf;
+    border-color: #38414a;
+}
+
+[data-theme="dark"] .add-list-form input::placeholder {
+    color: #9fadbc;
+}
+
+/* Card modal */
+[data-theme="dark"] .card-modal {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .card-modal-content {
+    background: #22272b;
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-modal-content h2 {
+    color: #dfe1e6;
+}
+
+[data-theme="dark"] .card-modal-content>button {
+    background: #38414a;
+    color: #b6c2cf;
+}
+
+[data-theme="dark"] .card-modal-content>button:hover {
+    background: #45515c;
+}
+
+/* Error */
+[data-theme="dark"] .board-error {
+    background: #42221f;
+    color: #fd9891;
+}
+
+
+/* =================================
+   TRELLO-STYLE BOARD LAYOUT
+================================= */
+
+/* Board fills the available screen */
+.app-body-board {
+    min-height: calc(100vh - 48px);
+}
+
+.app-body-board .app-main {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Board background */
+.board-page {
+    min-height: calc(100vh - 48px) !important;
+    width: 100%;
+    padding: 25px;
+    overflow-x: auto;
+}
+
+/* Separate toolbar above the board background */
+.board-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    min-height: 64px;
+    margin: -25px -25px 0;
+    padding: 0 24px;
+
+    background: #40315f;
+    color: #ffffff;
+}
+
+/* Board title */
+.board-toolbar .boards-header {
+    padding: 0;
+}
+
+.board-toolbar .boards-header-title {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* Toolbar buttons */
+.board-toolbar .boards-btn {
+    border-radius: 6px;
+}
+
+/* Share button */
+.board-toolbar .boards-share-btn {
+    background: #dfe1e6;
+    color: #172b4d;
+    border-radius: 5px;
+}
+
+.board-toolbar .boards-share-btn:hover {
+    background: #ffffff;
+}
+
+/* List spacing */
+.board-lists {
+    padding-top: 14px;
+}
+
+/* Dark board scrollbar */
+[data-theme="dark"] .board-lists::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] .board-lists::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+[data-theme="dark"] .board-lists::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Responsive toolbar */
+@media (max-width: 600px) {
+    .board-toolbar {
+        padding: 0 12px;
+        flex-wrap: wrap;
+    }
+}
+
+/* Minimal delete board icon */
+
+.boards-delete-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    background: transparent;
+    color: rgba(255, 255, 255, 0.8);
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.boards-delete-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ff6b6b;
+}
+
+.boards-delete-icon-btn:active {
+    background: rgba(255, 80, 80, 0.18);
+}
+
+.boards-delete-icon-btn:focus-visible {
+    outline: 2px solid #579dff;
+    outline-offset: 2px;
+}
+

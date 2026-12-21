@@ -1,7 +1,14 @@
-import { useContext } from "react";
+/**
+ * create a reusable function called useAuth()
+ * Now components only need to import this file only to use auth values in 
+ * AuthProvider.jsx
+ */
+
+import { useContext } from "react"; //useContext allows a component to read values from a Context Provider
 import { AuthContext } from "../context/authContext";
 
 export default function useAuth() {
+  //Retrieves the value provided by: <AuthContext.Provider />
   const ctx = useContext(AuthContext);
   if (!ctx) {
     throw new Error("useAuth must be used inside <AuthProvider>");
