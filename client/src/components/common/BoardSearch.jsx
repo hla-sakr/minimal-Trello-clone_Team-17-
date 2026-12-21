@@ -100,8 +100,8 @@ export default function BoardSearch() {
             <input
                 type="search"
                 className="board-search-input"
-                placeholder="Search boards"
-                aria-label="Search boards"
+                placeholder="Search boards and cards"
+                aria-label="Search boards and cards"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => setOpen(true)}
