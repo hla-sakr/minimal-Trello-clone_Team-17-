@@ -1,20 +1,25 @@
-/* Member(2) - Hla: every class starts with boards- so it never clashes with other members' styles */
+/* Member(2) - Hla: every class starts with boards- so it never clashes with other members' styles.
+   Colors come from the theme variables in index.css, so it follows dark mode. */
 
 .boards-page {
     max-width: 960px;
     margin: 0 auto;
     padding: 24px;
-    color: #172b4d;
+    color: var(--text);
 }
 
 /* Buttons (same look as .card-form button and .delete-card) */
 .boards-btn {
-    background: #0c66e4;
-    color: white;
+    background: var(--btn-bg);
+    color: var(--btn-text);
     border: none;
     border-radius: 8px;
     padding: 10px 16px;
     cursor: pointer;
+}
+
+.boards-btn:hover {
+    background: var(--btn-bg-hover);
 }
 
 .boards-btn:disabled {
@@ -23,31 +28,25 @@
 }
 
 .boards-btn-light {
-    background: #dcdfe4;
-    color: #172b4d;
+    background: var(--bg-hover-solid);
+    color: var(--text);
+}
+
+.boards-btn-light:hover {
+    background: var(--border);
 }
 
 .boards-btn-danger {
     background: #dc2626;
+    color: #fff;
+}
+
+.boards-btn-danger:hover {
+    background: #b91c1c;
 }
 
 .boards-error {
-    color: #dc2626;
-}
-
-/* Invite form in the members panel (same look as .card-form) */
-.boards-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
-}
-
-.boards-form input {
-    flex: 1;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    color: var(--err-text);
 }
 
 /* Board tiles */
@@ -89,14 +88,14 @@
     min-height: 96px;
     border: none;
     border-radius: 8px;
-    background: #091e420f;
-    color: #44546f;
+    background: var(--bg-hover-solid);
+    color: var(--text-muted);
     font-size: 14px;
     cursor: pointer;
 }
 
 .boards-create-tile:hover {
-    background: #091e4224;
+    background: var(--border);
 }
 
 /* Create board popup */
@@ -113,8 +112,8 @@
     z-index: 30;
     width: 304px;
     padding: 12px;
-    background: white;
-    color: #172b4d;
+    background: var(--bg-surface);
+    color: var(--text);
     border-radius: 8px;
     box-shadow: 0 8px 12px #091e4226, 0 0 1px #091e424f;
 }
@@ -131,7 +130,7 @@
     background: none;
     border: none;
     font-size: 22px;
-    color: #44546f;
+    color: var(--text-muted);
     cursor: pointer;
 }
 
@@ -162,7 +161,7 @@
     margin: 12px 0 4px;
     font-size: 12px;
     font-weight: 700;
-    color: #44546f;
+    color: var(--text-muted);
 }
 
 .boards-required {
@@ -186,21 +185,20 @@
 }
 
 .boards-swatch.selected {
-    border-color: #0c66e4;
-    box-shadow: 0 0 0 2px white inset;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--bg-surface) inset;
 }
 
 .boards-popover input {
     width: 100%;
-    box-sizing: border-box;
     padding: 8px;
-    border: 2px solid #dcdfe4;
+    border: 2px solid var(--border);
     border-radius: 4px;
 }
 
 .boards-popover input:focus {
     outline: none;
-    border-color: #388bff;
+    border-color: var(--primary);
 }
 
 .boards-popover .boards-btn {
@@ -225,20 +223,12 @@
 
 .boards-header-input {
     padding: 8px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--input-border);
     border-radius: 8px;
     font-size: 18px;
 }
 
-/* Members panel */
-.boards-members {
-    background: white;
-    color: #172b4d;
-    border-radius: 8px;
-    padding: 16px;
-    max-width: 380px;
-}
-
+/* Members list (used inside the Share dialog) */
 .boards-members-list {
     list-style: none;
     padding: 0;
@@ -254,4 +244,158 @@
 
 .boards-member-info {
     flex: 1;
+}
+
+/* Share button and "Share board" dialog */
+.boards-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    color: #172b4d;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.boards-share-btn:hover {
+    background: #f1f2f4;
+}
+
+.boards-share-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--bg-hover-solid);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.boards-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 80px;
+    background: rgba(9, 30, 66, 0.54);
+}
+
+.boards-modal {
+    width: 480px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg-surface);
+    color: var(--text);
+    border-radius: 8px;
+    box-shadow: 0 8px 12px #091e4226, 0 0 1px #091e424f;
+}
+
+.boards-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.boards-modal-head h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.boards-modal-close {
+    background: none;
+    border: none;
+    font-size: 26px;
+    line-height: 1;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.boards-share-row {
+    display: flex;
+    gap: 8px;
+}
+
+.boards-share-row input {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+}
+
+.boards-share-row input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.boards-share-note {
+    margin: 0 0 8px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.boards-share-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 8px;
+    font-size: 14px;
+    color: var(--primary);
+}
+
+.boards-role {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* In-app confirmation message (replaces the browser's confirm popup) */
+.boards-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100; /* above the Share dialog (1000) */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(9, 30, 66, 0.54);
+}
+
+.boards-confirm {
+    width: 400px;
+    max-width: calc(100vw - 32px);
+    padding: 20px;
+    background: var(--bg-surface);
+    color: var(--text);
+    border-radius: 8px;
+    box-shadow: 0 8px 12px #091e4226, 0 0 1px #091e424f;
+}
+
+.boards-confirm h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.boards-confirm p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.boards-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
 }

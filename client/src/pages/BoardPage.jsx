@@ -18,6 +18,11 @@ import {
 import { getToken } from "../utils/tokenStorage";
 
 import BoardHeader from "../components/boards/BoardHeader";
+// ===== MEMBER 2 (Hla): NEW imports (Share button + real-time handlers for the board events) =====
+import ShareBoard from "../components/boards/ShareBoard";
+import { createBoardHandlers } from "../components/boards/boardSocketHandlers";
+import useAuth from "../hooks/useAuth";
+// ===== END MEMBER 2 =====
 import AddCard from "../components/cards/AddCard";
 import DroppableCards from "../components/cards/DroppableCards";
 import CardDragContext from "../components/cards/CardDragContext";
@@ -35,6 +40,10 @@ export default function BoardPage() {
     const { boardId } = useParams();
     const navigate = useNavigate();
     const token = getToken();
+
+    // ===== MEMBER 2 (Hla): NEW - the logged-in user, needed by the board socket handlers =====
+    const { user } = useAuth();
+    // ===== END MEMBER 2 =====
 
     const [board, setBoard] = useState(null);
     const [lists, setLists] = useState([]);
@@ -79,6 +88,16 @@ export default function BoardPage() {
 
     // Socket Events
     useBoardSocket(boardId, {
+
+        // ===== MEMBER 2 (Hla): NEW - board events (board:updated, board:memberAdded, board:memberRemoved) =====
+        // They replace the board in state, so the title and the members update live.
+        // If the removed member is the current user, they are sent back to /boards.
+        ...createBoardHandlers({
+            setBoard,
+            myId: user?._id || user?.id,
+            onRemoved: () => navigate("/boards")
+        }),
+        // ===== END MEMBER 2 =====
 
         // Lists Events
 
@@ -364,11 +383,18 @@ export default function BoardPage() {
     return (
         <div className="board-page">
 
-            <BoardHeader
-                board={board}
-                onUpdated={setBoard}
-                onDeleted={() => navigate("/boards")}
-            />
+            {/* ===== MEMBER 2 (Hla): CHANGED - the header and the new Share button sit side by side ===== */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                <BoardHeader
+                    board={board}
+                    onUpdated={setBoard}
+                    onDeleted={() => navigate("/boards")}
+                />
+
+                {/* Share dialog: invite members by email, list members, remove members (owner only) */}
+                <ShareBoard board={board} onChange={setBoard} />
+            </div>
+            {/* ===== END MEMBER 2 ===== */}
 
             {error && <p className="board-error">{error}</p>}
                                   <BoardLabelsContext.Provider

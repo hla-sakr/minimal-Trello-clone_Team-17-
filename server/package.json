@@ -123,6 +123,7 @@
     "sparse-bitfield": "^3.0.3",
     "statuses": "^2.0.2",
     "supports-color": "^5.5.0",
+    "swagger-ui-express": "^5.0.1",
     "to-regex-range": "^5.0.1",
     "toidentifier": "^1.0.1",
     "touch": "^3.1.1",

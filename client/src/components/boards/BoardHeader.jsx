@@ -2,6 +2,7 @@
 //Title of the board page. Members can rename it, only the owner can delete it.
 import { useState } from "react";
 import useAuth from "../../hooks/useAuth";
+import ConfirmDialog from "./ConfirmDialog";
 import { updateBoard, deleteBoard } from "../../api/boards";
 import getErrorMessage from "../../utils/getErrorMessage";
 
@@ -15,6 +16,7 @@ export default function BoardHeader({ board, onUpdated, onDeleted }) {
     const [editing, setEditing] = useState(false);
     const [title, setTitle] = useState(board.title);
     const [error, setError] = useState("");
+    const [confirmingDelete, setConfirmingDelete] = useState(false); //is the "Delete board?" message open?
 
     async function handleSave() {
         if (!title.trim()) return setError("Title is required");
@@ -28,9 +30,9 @@ export default function BoardHeader({ board, onUpdated, onDeleted }) {
         }
     }
 
+    //runs after the owner pressed "Delete board" in the confirmation message
     async function handleDelete() {
-        //ask first, because deleting removes the lists, cards and comments too
-        if (!window.confirm("Delete this board and everything in it?")) return;
+        setConfirmingDelete(false);
         try {
             await deleteBoard(board._id);
             onDeleted();
@@ -65,13 +67,29 @@ export default function BoardHeader({ board, onUpdated, onDeleted }) {
                         {board.title}
                     </h1>
                     {isOwner && (
-                        <button type="button" className="boards-btn boards-btn-danger" onClick={handleDelete}>
+                        <button
+                            type="button"
+                            className="boards-btn boards-btn-danger"
+                            onClick={() => setConfirmingDelete(true)}
+                        >
                             Delete board
                         </button>
                     )}
                 </>
             )}
             {error && <p className="boards-error">{error}</p>}
+
+            {/* the confirmation message (replaces the browser's confirm popup) */}
+            {confirmingDelete && (
+                <ConfirmDialog
+                    title="Delete this board?"
+                    message="This permanently deletes the board with all its lists, cards and comments. This can't be undone."
+                    confirmLabel="Delete board"
+                    danger
+                    onConfirm={handleDelete}
+                    onCancel={() => setConfirmingDelete(false)}
+                />
+            )}
         </div>
     );
 }

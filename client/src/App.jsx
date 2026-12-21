@@ -11,7 +11,7 @@ import ProfilePage from "./pages/ProfilePage";
 import BoardsPage from "./pages/BoardsPage";
 import BoardPage from "./pages/BoardPage";
 
-const BoardsPlaceholder = () => <h1 style={{ padding: 24 }}>Boards (Member 2)</h1>;
+// ===== MEMBER 2 (Hla): removed the unused BoardsPlaceholder (the real BoardsPage is used below) =====
 
 export default function App() {
   return (
