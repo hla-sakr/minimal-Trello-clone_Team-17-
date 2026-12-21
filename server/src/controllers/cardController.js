@@ -18,7 +18,9 @@ export async function createCard(req, res) {
   const { listId } = req.params;
   const { title } = req.body || {};
 
+//* Validate input -> Is the ID valid? Is the title valid?>
   // Validate list ID
+  //MongoDB commonly represents ObjectIds as 24 hexadecimal characters so we check this using mongoose.isObjectIdOrHexString(listId)
   if (!mongoose.isObjectIdOrHexString(listId)) {
     return res.status(400).json({
       success: false,
@@ -34,7 +36,7 @@ export async function createCard(req, res) {
     });
   }
 
-  // Find the list using Member 3's List model
+  // Find the list using Member 3's List model 
   const list = await List.findById(listId);
 
   if (!list) {
@@ -48,6 +50,7 @@ export async function createCard(req, res) {
   //from member 2 boardAccess.js
   await getBoardForMember(list.board, req.user._id);
 
+  //calculate the new card's position based on the last card in the list
   // Find the last card in the list
   const lastCard = await Card.findOne({
     list: list._id
@@ -55,9 +58,12 @@ export async function createCard(req, res) {
   //sort descending order to return last item in the list to get its position
 
   // Calculate the new card position
-  const position = lastCard
-    ? lastCard.position + POSITION_GAP
-    : POSITION_GAP;
+ let position;
+  if (lastCard) {
+    position = lastCard.position + POSITION_GAP;
+  } else {
+    position = POSITION_GAP;
+  }
 
   // Create the card
   const card = await Card.create({
@@ -171,7 +177,7 @@ export async function updateCard(req, res) {
     });
   }
 
-  // Find the existing card
+  // Find the existing card 
   const card = await Card.findById(id);
 
   if (!card) {
@@ -330,7 +336,7 @@ export async function moveCard(req, res) {
   // Check whether another card occupies the requested position
   // search 3la card 3ndha same destination list,
   // w same requested position
-  // $ne means not equal to the current card's ID
+  // $ne means not equal to the current card's ID (Not the card being moved)
   const occupiedPosition = await Card.findOne({
     list: destinationList._id,
     position: position,
