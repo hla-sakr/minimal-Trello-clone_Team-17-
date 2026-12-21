@@ -160,3 +160,24 @@
     font-size: 14px;
     font-weight: 500;
 }
+.workspace-member-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.workspace-member-remove {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    color: #e2483d;
+    border: none;
+    border-radius: 6px;
+    padding: 6px;
+    cursor: pointer;
+}
+
+.workspace-member-remove:hover {
+    background: #e2483d;
+    color: white;
+}
