@@ -5,6 +5,7 @@
 //Gives us access to the Board model so we can retrieve boards from MongoDB.
 import mongoose from "mongoose";
 import Board from "../models/Board.js";
+import Workspace from "../models/Workspace.js";
 
 //This is a reusable function for creating errors.
 function httpError(status, message) {
@@ -24,7 +25,10 @@ export async function getBoardForMember(boardId, userId) {
   const board = await Board.findById(boardId);
   if (!board) throw httpError(404, "Board not found");
   const isMember = board.members.some((m) => m.equals(userId));
-  if (!isMember) throw httpError(403, "You are not a member of this board");
+  // members of the board's workspace can open it too
+  const inWorkspace = !isMember && board.workspace &&
+    (await Workspace.exists({ _id: board.workspace, members: userId }));
+  if (!isMember && !inWorkspace) throw httpError(403, "You are not a member of this board");
   return board;
 }
 
