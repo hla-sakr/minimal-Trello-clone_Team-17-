@@ -10,12 +10,12 @@ import "./profile.css";
 export default function ProfilePage() {
   const { user, setUser } = useAuth();
 
-  // --- form 1: name + avatar ---
+  //form 1: name + avatar
   const [name, setName] = useState(user.name);
   const [avatar, setAvatar] = useState(user.avatar || "");
   const [infoMsg, setInfoMsg] = useState({ type: "", text: "" });
 
-  // --- form 2: password ---
+  //form 2: password
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [pwMsg, setPwMsg] = useState({ type: "", text: "" });

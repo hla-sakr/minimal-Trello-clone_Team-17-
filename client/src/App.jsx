@@ -1,4 +1,3 @@
-
 //The route map: which URL shows which page, and which guard wraps it
 
 import { Routes, Route, Navigate } from "react-router-dom";
@@ -12,7 +11,6 @@ import BoardsPage from "./pages/BoardsPage";
 import BoardPage from "./pages/BoardPage";
 import WorkspacePage from "./pages/WorkspacePage";
 
-// ===== MEMBER 2 (Hla): removed the unused BoardsPlaceholder (the real BoardsPage is used below) =====
 
 export default function App() {
   return (

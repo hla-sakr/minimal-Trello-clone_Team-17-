@@ -4,3 +4,4 @@ dist/
 .DS_Store
 testsockets.js
 postman/
+socket-auth-test.mjs
