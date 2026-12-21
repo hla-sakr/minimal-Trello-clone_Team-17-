@@ -80,3 +80,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.board-search-thumb-card { height: 24px; }
+
+.board-search-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.board-search-sub {
+  color: var(--text-muted);
+  font-size: 12px;
+}

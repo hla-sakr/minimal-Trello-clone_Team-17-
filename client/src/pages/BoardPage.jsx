@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
 import { BoardLabelsContext } from "../components/cardDetails/BoardLabelsContext";
 
@@ -42,6 +41,9 @@ export default function BoardPage() {
 
     // Used to navigate to another page.
     const navigate = useNavigate();
+
+    // Used to read data passed from the search bar.
+    const location = useLocation();
 
     // Get the authentication token from storage.
     const token = getToken();
@@ -93,6 +95,16 @@ export default function BoardPage() {
                         cards: list.cards || []
                     }))
                 );
+
+                // MEMBER 2: Opened from the search bar on a card, so show that card's details.
+                const openCardId = location.state?.openCardId;
+                if (openCardId) {
+                    const card = listsData
+                        .flatMap((list) => list.cards || [])
+                        .find((c) => c._id === openCardId);
+                    if (card) setSelectedCard(card);
+                }
+                // END MEMBER 2
             } catch (err) {
                 // Display a readable error message if loading fails.
                 setError(getErrorMessage(err));

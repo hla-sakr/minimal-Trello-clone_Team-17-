@@ -3,24 +3,32 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getBoards } from "../../api/boards";
-import { searchBoards } from "../../api/search";
+import { searchAll } from "../../api/search";
 import { backgroundOf } from "../boards/boardBackgrounds";
 
 const RECENT_LIMIT = 5;
+const BOARD_LIMIT = 5;
+const CARD_LIMIT = 8;
 const DEBOUNCE_MS = 250;
 
 export default function BoardSearch() {
     const [query, setQuery] = useState("");
     const [open, setOpen] = useState(false);
     const [recent, setRecent] = useState([]);   //shown when the box is empty
-    const [results, setResults] = useState([]); //shown when the user typed something
+    const [results, setResults] = useState({ boards: [], cards: [] }); //shown when the user typed something
     const [loading, setLoading] = useState(false);
     const [active, setActive] = useState(0);    //highlighted row for the keyboard
     const wrapRef = useRef(null);
     const navigate = useNavigate();
 
     const typed = query.trim();
-    const list = typed ? results : recent;
+    const boardItems = typed ? results.boards.slice(0, BOARD_LIMIT) : recent;
+    const cardItems = typed ? results.cards.slice(0, CARD_LIMIT) : [];
+    //one list for the keyboard: boards first, then cards
+    const list = [
+        ...boardItems.map((b) => ({ kind: "board", item: b })),
+        ...cardItems.map((c) => ({ kind: "card", item: c })),
+    ];
 
     //load the recent boards every time the box is opened (so it is never stale)
     useEffect(() => {
@@ -33,16 +41,16 @@ export default function BoardSearch() {
     //search while typing (debounced); "cancelled" ignores answers of old keystrokes
     useEffect(() => {
         if (!typed) {
-            setResults([]);
+            setResults({ boards: [], cards: [] });
             setLoading(false);
             return;
         }
         let cancelled = false;
         setLoading(true);
         const timer = setTimeout(() => {
-            searchBoards(typed)
-                .then((boards) => !cancelled && setResults(boards))
-                .catch(() => !cancelled && setResults([]))
+            searchAll(typed)
+                .then((data) => !cancelled && setResults(data))
+                .catch(() => !cancelled && setResults({ boards: [], cards: [] }))
                 .finally(() => !cancelled && setLoading(false));
         }, DEBOUNCE_MS);
         return () => {
@@ -62,10 +70,15 @@ export default function BoardSearch() {
         return () => document.removeEventListener("mousedown", onDown);
     }, []);
 
-    function goTo(board) {
+    //a board opens the board, a card opens its board with the card's details panel
+    function goTo({ kind, item }) {
         setOpen(false);
         setQuery("");
-        navigate(`/boards/${board._id}`);
+        if (kind === "card") {
+            navigate(`/boards/${item.board._id}`, { state: { openCardId: item._id } });
+        } else {
+            navigate(`/boards/${item._id}`);
+        }
     }
 
     function onKeyDown(e) {
@@ -103,12 +116,12 @@ export default function BoardSearch() {
 
                     {!loading && list.length === 0 && (
                         <div className="board-search-empty">
-                            {typed ? "No boards match your search" : "No recent boards"}
+                            {typed ? "No boards or cards match your search" : "No recent boards"}
                         </div>
                     )}
 
                     {!loading &&
-                        list.map((b, i) => (
+                        boardItems.map((b, i) => (
                             <button
                                 key={b._id}
                                 type="button"
@@ -116,7 +129,7 @@ export default function BoardSearch() {
                                 aria-selected={i === active}
                                 className={`board-search-item ${i === active ? "active" : ""}`}
                                 onMouseEnter={() => setActive(i)}
-                                onClick={() => goTo(b)}
+                                onClick={() => goTo(list[i])}
                             >
                                 <span
                                     className="board-search-thumb"
@@ -125,6 +138,35 @@ export default function BoardSearch() {
                                 <span className="board-search-title">{b.title}</span>
                             </button>
                         ))}
+
+                    {!loading && cardItems.length > 0 && (
+                        <>
+                            <div className="board-search-heading">CARDS</div>
+                            {cardItems.map((c, j) => {
+                                const i = boardItems.length + j;
+                                return (
+                                    <button
+                                        key={c._id}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={i === active}
+                                        className={`board-search-item ${i === active ? "active" : ""}`}
+                                        onMouseEnter={() => setActive(i)}
+                                        onClick={() => goTo(list[i])}
+                                    >
+                                        <span
+                                            className="board-search-thumb board-search-thumb-card"
+                                            style={{ background: backgroundOf(c.board?.background) }}
+                                        />
+                                        <span className="board-search-text">
+                                            <span className="board-search-title">{c.title}</span>
+                                            <small className="board-search-sub">in {c.board?.title}</small>
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </>
+                    )}
                 </div>
             )}
         </div>

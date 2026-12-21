@@ -25,7 +25,10 @@ export async function search(req, res) {
 
   //4. All cards inside the user's boards (one query), then keep the matching ones
   const myBoardIds = myBoards.map((board) => board._id);
-  const myCards = await Card.find({ board: { $in: myBoardIds } });
+  //populate gives the frontend the board title/background to show next to each card
+  const myCards = await Card.find({ board: { $in: myBoardIds } })
+    .sort({ updatedAt: -1 })
+    .populate("board", "title background");
 
   const cards = myCards
     .filter((card) => matches(card.title) || matches(card.description))
