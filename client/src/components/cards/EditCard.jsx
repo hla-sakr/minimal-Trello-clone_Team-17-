@@ -102,7 +102,7 @@ export default function EditCard({ card, token, onCardUpdated, children }) {
                 placeholder="Card description"
             />
             
-            //render additional elements received from the parent
+            {/*render additional elements received from the parent*/}
 
             {children}
 
