@@ -1,0 +1,12 @@
+import api from "./axios";
+const unwrap = (res) => res.data.data;
+
+export const getWorkspaces = () => api.get("/workspaces").then(unwrap);
+export const createWorkspace = (name) => api.post("/workspaces", { name }).then(unwrap);
+export const getWorkspace = (id) => api.get(`/workspaces/${id}`).then(unwrap);
+export const renameWorkspace = (id, name) =>
+    api.patch(`/workspaces/${id}`, { name }).then(unwrap);
+export const createWorkspaceBoard = (id, title, background) =>
+    api.post(`/workspaces/${id}/boards`, { title, background }).then(unwrap);
+export const addExistingBoard = (id, boardId) =>
+    api.put(`/workspaces/${id}/boards/${boardId}`).then(unwrap);
