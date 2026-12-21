@@ -13,5 +13,6 @@ router.put("/:id/boards/:boardId", auth, ws.addExistingBoard);
 router.delete("/:id/boards/:boardId", auth, ws.removeExistingBoard);
 router.get("/:id/members", auth, ws.getWorkspaceMembers);
 router.post("/:id/members", auth, ws.addWorkspaceMember);
+router.delete("/:id/members/:userId", auth, ws.removeWorkspaceMember);
 
 export default router;
