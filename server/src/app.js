@@ -5,6 +5,7 @@ import cors from "cors";
 
 import authRoutes from "./routes/authRoutes.js";
 import boardRoutes from "./routes/boardRoutes.js";
+import workspaceRoutes from "./routes/workspaceRoutes.js";
 import cardDetailsRoutes from "./routes/cardDetailsRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
@@ -13,6 +14,11 @@ import commentRoutes from "./routes/commentRoutes.js";
 import listRoutes from "./routes/listRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
 import cardRoutes from "./routes/cardRoutes.js";
+
+// ===== MEMBER 2 (Hla): NEW - notifications =====
+import notificationRoutes from "./routes/notificationRoutes.js";
+
+
 // Creates an Express application instance
 const app = express();
 
@@ -36,6 +42,7 @@ app.use("/api/auth", authRoutes);
 
 // Board routes
 app.use("/api/boards", boardRoutes);
+app.use("/api/workspaces", workspaceRoutes);
 
 // User routes
 app.use("/api/users", userRoutes);
@@ -54,6 +61,9 @@ app.use("/api", cardRoutes);
 
 // Search routes
 app.use("/api/search", searchRoutes);
+
+// ===== MEMBER 2 (Hla): NEW - notifications =====
+app.use("/api/notifications", notificationRoutes);
 
 
 // 404 for unknown routes

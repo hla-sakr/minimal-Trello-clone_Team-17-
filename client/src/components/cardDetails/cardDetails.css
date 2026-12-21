@@ -259,3 +259,8 @@
   width: auto;
   margin: 0;
 }
+.card-form .card-details-panel .field-error {
+  color: #d92d20;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
