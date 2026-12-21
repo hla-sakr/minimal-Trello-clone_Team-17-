@@ -4,10 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
 import { BoardLabelsContext } from "../components/cardDetails/BoardLabelsContext";
 
-
 import { getBoard } from "../api/boards";
-
-
 import {
     getLists,
     createList,
@@ -18,19 +15,21 @@ import {
 import { getToken } from "../utils/tokenStorage";
 
 import BoardHeader from "../components/boards/BoardHeader";
-// ===== MEMBER 2 (Hla): NEW imports (Share button + real-time handlers for the board events) =====
+import ConfirmDialog from "../components/boards/ConfirmDialog";
+import { backgroundOf } from "../components/boards/boardBackgrounds";
+
+// MEMBER 2
 import ShareBoard from "../components/boards/ShareBoard";
 import { createBoardHandlers } from "../components/boards/boardSocketHandlers";
 import useAuth from "../hooks/useAuth";
-// ===== END MEMBER 2 =====
+// END MEMBER 2
+
 import AddCard from "../components/cards/AddCard";
 import DroppableCards from "../components/cards/DroppableCards";
 import CardDragContext from "../components/cards/CardDragContext";
 import EditCard from "../components/cards/EditCard";
 import DeleteCard from "../components/cards/DeleteCard";
 import CardDetailsPanel from "../components/cardDetails/CardDetailsPanel";
-
-
 
 import useBoardSocket from "../hooks/useBoardSocket";
 import getErrorMessage from "../utils/getErrorMessage";
@@ -41,9 +40,9 @@ export default function BoardPage() {
     const navigate = useNavigate();
     const token = getToken();
 
-    // ===== MEMBER 2 (Hla): NEW - the logged-in user, needed by the board socket handlers =====
+    // MEMBER 2
     const { user } = useAuth();
-    // ===== END MEMBER 2 =====
+    // END MEMBER 2
 
     const [board, setBoard] = useState(null);
     const [lists, setLists] = useState([]);
@@ -54,6 +53,9 @@ export default function BoardPage() {
     const [editListTitle, setEditListTitle] = useState("");
 
     const [selectedCard, setSelectedCard] = useState(null);
+
+    // List selected for deletion
+    const [listToDelete, setListToDelete] = useState(null);
 
     const [isMoving, setIsMoving] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -89,15 +91,13 @@ export default function BoardPage() {
     // Socket Events
     useBoardSocket(boardId, {
 
-        // ===== MEMBER 2 (Hla): NEW - board events (board:updated, board:memberAdded, board:memberRemoved) =====
-        // They replace the board in state, so the title and the members update live.
-        // If the removed member is the current user, they are sent back to /boards.
+        // MEMBER 2: Board events
         ...createBoardHandlers({
             setBoard,
             myId: user?._id || user?.id,
             onRemoved: () => navigate("/boards")
         }),
-        // ===== END MEMBER 2 =====
+        // END MEMBER 2
 
         // Lists Events
 
@@ -302,25 +302,28 @@ export default function BoardPage() {
         }
     }
 
-    // Delete List
-    async function handleDeleteList(listId) {
-        const confirmed = window.confirm(
-            "Are you sure you want to delete this list and all its cards?"
-        );
+    // Open the confirmation dialog
+    function handleDeleteList(listId) {
+        setListToDelete(listId);
+    }
 
-        if (!confirmed) return;
+    // Confirm Delete List
+    async function confirmDeleteList() {
+        if (!listToDelete) return;
 
         try {
-            await deleteList(listId);
+            await deleteList(listToDelete);
 
             setLists((prev) =>
-                prev.filter((list) => list._id !== listId)
+                prev.filter((list) => list._id !== listToDelete)
             );
 
             setEditingListId(null);
             setError("");
         } catch (err) {
             setError(getErrorMessage(err));
+        } finally {
+            setListToDelete(null);
         }
     }
 
@@ -381,166 +384,186 @@ export default function BoardPage() {
     if (!board) return <p>Board not found.</p>;
 
     return (
-        <div className="board-page">
+        <div
+            className="board-page"
+            style={{
+                background: backgroundOf(board.background),
+                minHeight: "100vh"
+            }}
+        >
 
-            {/* ===== MEMBER 2 (Hla): CHANGED - the header and the new Share button sit side by side ===== */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+            {/* MEMBER 2: Board Header and Share button */}
+            <div style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12
+            }}>
                 <BoardHeader
                     board={board}
                     onUpdated={setBoard}
                     onDeleted={() => navigate("/boards")}
                 />
 
-                {/* Share dialog: invite members by email, list members, remove members (owner only) */}
                 <ShareBoard board={board} onChange={setBoard} />
             </div>
-            {/* ===== END MEMBER 2 ===== */}
+            {/* END MEMBER 2 */}
 
             {error && <p className="board-error">{error}</p>}
-                                  <BoardLabelsContext.Provider
-                value={{ labels: board.labels || [], members: board.members || [] }}
-            >  
-            <CardDragContext
 
-                            
-                lists={lists}
-                setLists={setLists}
-                token={token}
-                isMoving={isMoving}
-                setIsMoving={setIsMoving}
+            <BoardLabelsContext.Provider
+                value={{
+                    labels: board.labels || [],
+                    members: board.members || []
+                }}
             >
-                <div className="board-lists">
+                <CardDragContext
+                    lists={lists}
+                    setLists={setLists}
+                    token={token}
+                    isMoving={isMoving}
+                    setIsMoving={setIsMoving}
+                >
+                    <div className="board-lists">
 
-                    <Droppable
-                        droppableId="board-lists"
-                        type="LIST"
-                        direction="horizontal"
-                    >
-                        {(provided) => (
-                            <div
-                                className="lists-droppable"
-                                ref={provided.innerRef}
-                                {...provided.droppableProps}
-                            >
-                                {lists.map((list, index) => (
-                                    <Draggable
-                                        key={list._id}
-                                        draggableId={list._id}
-                                        index={index}
-                                        isDragDisabled={isMoving}
-                                    >
-                                        {(dragProvided) => (
-                                            <div
-                                                className="board-list"
-                                                ref={dragProvided.innerRef}
-                                                {...dragProvided.draggableProps}
-                                            >
-                                                <div className="list-heading">
+                        <Droppable
+                            droppableId="board-lists"
+                            type="LIST"
+                            direction="horizontal"
+                        >
+                            {(provided) => (
+                                <div
+                                    className="lists-droppable"
+                                    ref={provided.innerRef}
+                                    {...provided.droppableProps}
+                                >
+                                    {lists.map((list, index) => (
+                                        <Draggable
+                                            key={list._id}
+                                            draggableId={list._id}
+                                            index={index}
+                                            isDragDisabled={isMoving}
+                                        >
+                                            {(dragProvided, snapshot) => (
+                                                <div
+                                                    className={`board-list ${snapshot.isDragging ? "list-dragging" : ""}`}
+                                                    ref={dragProvided.innerRef}
+                                                    {...dragProvided.draggableProps}
+                                                >
+                                                    <div className="list-heading">
 
-                                                    {editingListId === list._id ? (
-                                                        <div className="edit-list-form">
-                                                            <input
-                                                                value={editListTitle}
-                                                                onChange={(e) =>
-                                                                    setEditListTitle(e.target.value)
-                                                                }
-                                                                autoFocus
-                                                            />
+                                                        {editingListId === list._id ? (
+                                                            <div className="edit-list-form">
+                                                                <input
+                                                                    value={editListTitle}
+                                                                    onChange={(e) =>
+                                                                        setEditListTitle(e.target.value)
+                                                                    }
+                                                                    autoFocus
+                                                                />
 
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleSaveList(list._id)
-                                                                }
-                                                            >
-                                                                Save
-                                                            </button>
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setEditingListId(null);
-                                                                    setEditListTitle("");
-                                                                }}
-                                                            >
-                                                                Cancel
-                                                            </button>
-                                                        </div>
-                                                    ) : (
-                                                        <>
-                                                            <h3
-                                                                {...dragProvided.dragHandleProps}
-                                                            >
-                                                                {list.title}
-                                                            </h3>
-
-                                                            <div className="list-actions">
                                                                 <button
                                                                     type="button"
                                                                     onClick={() =>
-                                                                        handleEditList(list)
+                                                                        handleSaveList(list._id)
                                                                     }
                                                                 >
-                                                                    Edit
+                                                                    Save
                                                                 </button>
 
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() =>
-                                                                        handleDeleteList(list._id)
-                                                                    }
+                                                                    onClick={() => {
+                                                                        setEditingListId(null);
+                                                                        setEditListTitle("");
+                                                                    }}
                                                                 >
-                                                                    Delete
+                                                                    Cancel
                                                                 </button>
                                                             </div>
-                                                        </>
-                                                    )}
+                                                        ) : (
+                                                            <>
+                                                                <h3 {...dragProvided.dragHandleProps}>
+                                                                    {list.title}
+                                                                </h3>
 
+                                                                <div className="list-actions">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleEditList(list)
+                                                                        }
+                                                                    >
+                                                                        Edit
+                                                                    </button>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleDeleteList(list._id)
+                                                                        }
+                                                                    >
+                                                                        Delete
+                                                                    </button>
+                                                                </div>
+                                                            </>
+                                                        )}
+
+                                                    </div>
+
+                                                    <DroppableCards
+                                                        listId={list._id}
+                                                        cards={list.cards || []}
+                                                        onOpen={handleOpenCard}
+                                                        isMoving={isMoving}
+                                                    />
+
+                                                    <AddCard
+                                                        listId={list._id}
+                                                        token={token}
+                                                        onCardAdded={(card) =>
+                                                            handleCardAdded(list._id, card)
+                                                        }
+                                                    />
                                                 </div>
+                                            )}
+                                        </Draggable>
+                                    ))}
 
-                                                <DroppableCards
-                                                    listId={list._id}
-                                                    cards={list.cards || []}
-                                                    onOpen={handleOpenCard}
-                                                    isMoving={isMoving}
-                                                />
+                                    {provided.placeholder}
+                                </div>
+                            )}
+                        </Droppable>
 
-                                                <AddCard
-                                                    listId={list._id}
-                                                    token={token}
-                                                    onCardAdded={(card) =>
-                                                        handleCardAdded(list._id, card)
-                                                    }
-                                                />
-                                            </div>
-                                        )}
-                                    </Draggable>
-                                ))}
+                        <form
+                            onSubmit={handleAddList}
+                            className="add-list-form"
+                        >
+                            <input
+                                type="text"
+                                placeholder="Enter list title..."
+                                value={newListTitle}
+                                onChange={(e) => setNewListTitle(e.target.value)}
+                            />
 
-                                {provided.placeholder}
-                            </div>
-                        )}
-                    </Droppable>
+                            <button type="submit">Add list</button>
+                        </form>
 
-                    <form
-                        onSubmit={handleAddList}
-                        className="add-list-form"
-                    >
-                        <input
-                            type="text"
-                            placeholder="Enter list title..."
-                            value={newListTitle}
-                            onChange={(e) => setNewListTitle(e.target.value)}
-                        />
+                    </div>
+                </CardDragContext>
+            </BoardLabelsContext.Provider>
 
-                        <button type="submit">Add list</button>
-                    </form>
-
-                </div>
-            </CardDragContext>
-                        </BoardLabelsContext.Provider>
-            
-            
+            {/* Delete List Confirmation Dialog */}
+            {listToDelete && (
+                <ConfirmDialog
+                    title="Delete List?"
+                    message="Are you sure you want to delete this list and all its cards?"
+                    confirmLabel="Delete"
+                    danger={true}
+                    onConfirm={confirmDeleteList}
+                    onCancel={() => setListToDelete(null)}
+                />
+            )}
 
             {selectedCard && (
                 <div className="card-modal">
@@ -554,6 +577,7 @@ export default function BoardPage() {
                         </button>
 
                         <h2>Card details</h2>
+
                         <EditCard
                             key={selectedCard._id}
                             card={selectedCard}
@@ -572,6 +596,7 @@ export default function BoardPage() {
                                 }
                             />
                         </EditCard>
+
                         <DeleteCard
                             cardId={selectedCard._id}
                             token={token}
