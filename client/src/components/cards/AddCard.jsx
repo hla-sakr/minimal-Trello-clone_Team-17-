@@ -16,10 +16,10 @@ export default function AddCard({ listId, onCardAdded }) {
     const [error, setError] = useState("");
 
     async function handleAdd() {
-//If the title is empty:
-//- Update the error state
-//- Stop executing the function using return
-//- Do not send any request to the backend
+        //If the title is empty:
+        //- Update the error state
+        //- Stop executing the function using return
+        //- Do not send any request to the backend
         if (!title.trim()) {
             setError("Please enter a card title.");
             return;
@@ -55,7 +55,7 @@ export default function AddCard({ listId, onCardAdded }) {
                     {error}
                 </div>
             )}
-                // When the user clicks this button, React executes handleAdd()
+            {/* // When the user clicks this button, React executes handleAdd() */}
             <button type="button" onClick={handleAdd}>
                 + Add card
             </button>
