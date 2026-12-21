@@ -18,3 +18,6 @@ export const getWorkspaceMembers = (id) =>
 
 export const addWorkspaceMember = (id, email) =>
     api.post(`/workspaces/${id}/members`, { email }).then(unwrap);
+
+export const removeWorkspaceMember = (id, userId) =>
+    api.delete(`/workspaces/${id}/members/${userId}`).then(unwrap);

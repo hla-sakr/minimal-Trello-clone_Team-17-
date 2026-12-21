@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import Workspace from "../models/Workspace.js";
 import Board from "../models/Board.js";
 import User from "../models/User.js";
+import Notification from "../models/Notification.js";
+import { removeUserFromBoardRoom } from "../sockets/index.js";
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const ok = (res, data, status = 200) => res.status(status).json({ success: true, data });
@@ -178,5 +180,59 @@ export async function addWorkspaceMember(req, res) {
         return fail(res, 400, "User is already a workspace member");
     }
 
+    // tell the added user (reached once per add, thanks to the atomic update above)
+    await Notification.create({
+        recipient: user._id,
+        actor: req.user._id,
+        workspace: workspace._id,
+        type: "workspace:added",
+    });
+
     ok(res, user, 201);
+}
+
+// DELETE /api/workspaces/:id/members/:userId (owner only)
+export async function removeWorkspaceMember(req, res) {
+
+    const workspace = await findWorkspace(req.params.id);
+
+    if (!workspace) {
+        return fail(res, 404, "Workspace not found");
+    }
+
+    if (!workspace.owner.equals(req.user._id)) {
+        return fail(res, 403, "Only the owner can remove members");
+    }
+
+    const { userId } = req.params;
+
+    if (!mongoose.isValidObjectId(userId)) {
+        return fail(res, 400, "Invalid user id");
+    }
+
+    if (workspace.owner.equals(userId)) {
+        return fail(res, 400, "The owner cannot be removed from the workspace");
+    }
+
+    if (!isMember(workspace, userId)) {
+        return fail(res, 404, "User is not a member of this workspace");
+    }
+
+    await Workspace.updateOne({ _id: workspace._id }, { $pull: { members: userId } });
+
+    // remove their "you were added" notification
+    await Notification.deleteMany({
+        recipient: userId,
+        workspace: workspace._id,
+        type: "workspace:added",
+    });
+
+    // stop live updates from boards they could only open through the workspace
+    const boards = await Board.find({
+        workspace: workspace._id,
+        members: { $ne: userId },
+    }).select("_id");
+    boards.forEach((b) => removeUserFromBoardRoom(b._id, userId));
+
+    ok(res, { userId });
 }
