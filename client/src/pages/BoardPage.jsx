@@ -435,13 +435,8 @@ export default function BoardPage() {
             }}
         >
 
-            {/* MEMBER 2: Display the Board header and Share button. */}
-            <div style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12
-            }}>
+            {/* MEMBER 2: Board Header and Share button */}
+            <div className="board-toolbar">
                 <BoardHeader
                     board={board}
                     onUpdated={setBoard}

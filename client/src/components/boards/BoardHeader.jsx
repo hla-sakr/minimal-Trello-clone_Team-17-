@@ -69,10 +69,28 @@ export default function BoardHeader({ board, onUpdated, onDeleted }) {
                     {isOwner && (
                         <button
                             type="button"
-                            className="boards-btn boards-btn-danger"
+                            className="boards-delete-icon-btn"
                             onClick={() => setConfirmingDelete(true)}
+                            title="Delete board"
+                            aria-label="Delete board"
                         >
-                            Delete board
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="19"
+                                height="19"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            >
+                                <path d="M3 6h18" />
+                                <path d="M8 6V4h8v2" />
+                                <path d="m19 6-1 14H6L5 6" />
+                                <path d="M10 11v5" />
+                                <path d="M14 11v5" />
+                            </svg>
                         </button>
                     )}
                 </>

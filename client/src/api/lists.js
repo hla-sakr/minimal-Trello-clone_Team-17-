@@ -1,4 +1,3 @@
-\
 // Import the configured Axios instance used to send requests to the Backend.
 import api from "./axios";
 
