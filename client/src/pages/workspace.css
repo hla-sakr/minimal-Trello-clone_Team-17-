@@ -25,3 +25,138 @@
     width: 100%;
     max-width: 400px;
 }
+
+/* Remove board confirmation popup */
+
+.workspace-remove-popup {
+    width: 380px;
+    max-width: calc(100% - 32px);
+    margin: auto;
+    padding: 25px;
+    border: none;
+    border-radius: 12px;
+    background: white;
+    color: #263238;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+}
+
+.workspace-remove-popup::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.workspace-remove-popup h3 {
+    margin: 0 0 16px;
+}
+
+.workspace-remove-popup p {
+    color: #666;
+    font-size: 14px;
+}
+
+.workspace-remove-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.workspace-remove-buttons button {
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.workspace-cancel-btn {
+    background: #0c66e4;
+}
+
+.workspace-cancel-btn:hover {
+    background: #0055cc;
+}
+
+.workspace-confirm-btn {
+    background: #dc2626;
+}
+
+.workspace-confirm-btn:hover {
+    background: #b91c1c;
+}
+
+.workspace-remove-buttons button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.workspace-members {
+    max-width: 700px;
+    margin-top: 20px;
+}
+
+.workspace-members h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.workspace-members-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.workspace-members-form input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #8c9bab;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+}
+
+.workspace-members-form button {
+    background: #0c66e4;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.workspace-members-form button:hover {
+    background: #0055cc;
+}
+
+.workspace-member-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #8c9bab;
+}
+
+.workspace-member-row p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.workspace-member-row span {
+    background: #0c66e4;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.workspace-members-success {
+    color: #22a06b;
+    font-size: 14px;
+    font-weight: 500;
+}

@@ -13,9 +13,22 @@ export default function Sidebar() {
     const [name, setName] = useState("");
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        getWorkspaces().then(setList).catch((e) => setError(getErrorMessage(e)));
-    }, [pathname]);
+useEffect(() => {
+
+    function refreshWorkspaces() {
+        getWorkspaces()
+            .then(setList)
+            .catch((e) => setError(getErrorMessage(e)));
+    }
+
+    refreshWorkspaces();
+
+    window.addEventListener("workspace:renamed", refreshWorkspaces);
+
+    return () => {
+        window.removeEventListener("workspace:renamed", refreshWorkspaces);
+    };
+}, [pathname]);
 
     const ownsOne = list.some((w) => w.owner === (user._id || user.id));
 

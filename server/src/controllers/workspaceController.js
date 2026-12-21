@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Workspace from "../models/Workspace.js";
 import Board from "../models/Board.js";
+import User from "../models/User.js";
 
 const fail = (res, status, message) => res.status(status).json({ success: false, message });
 const ok = (res, data, status = 200) => res.status(status).json({ success: true, data });
@@ -94,4 +95,102 @@ export async function addExistingBoard(req, res) {
   );
   if (!board) return fail(res, 403, "Only the board owner can move it");
   ok(res, board);
+}
+// Remove an existing board from its workspace
+export async function removeExistingBoard(req, res) {
+
+    const me = req.user._id;
+
+    const workspace = await findWorkspace(req.params.id);
+
+    if (!workspace || !isMember(workspace, me)) {
+        return fail(res, 403, "Not a workspace member");
+    }
+
+    const { boardId } = req.params;
+
+    if (!mongoose.isValidObjectId(boardId)) {
+        return fail(res, 400, "Invalid board id");
+    }
+
+    const board = await Board.findOneAndUpdate(
+        {
+            _id: boardId,
+            owner: me,
+            workspace: workspace._id
+        },
+        {
+            workspace: null
+        },
+        {
+            returnDocument: "after"
+        }
+    );
+
+    if (!board) {
+        return fail(res, 403, "Cannot remove this board from the workspace");
+    }
+
+    ok(res, board);
+}
+// Get all members of a workspace
+export async function getWorkspaceMembers(req, res) {
+
+    const workspace = await findWorkspace(req.params.id);
+
+    if (!workspace || !isMember(workspace, req.user._id)) {
+        return fail(res, 403, "Not a workspace member");
+    }
+
+    const members = await User.find({
+        _id: { $in: workspace.members }
+    }).select("name email avatar");
+
+    ok(res, members);
+}
+
+// Add a workspace member by email
+export async function addWorkspaceMember(req, res) {
+
+    const workspace = await findWorkspace(req.params.id);
+
+    if (!workspace) {
+        return fail(res, 404, "Workspace not found");
+    }
+
+    // Only the workspace owner can add members
+    if (!workspace.owner.equals(req.user._id)) {
+        return fail(res, 403, "Only the owner can add members");
+    }
+
+    const { email } = req.body || {};
+
+    if (typeof email !== "string" || !email.trim()) {
+        return fail(res, 400, "Email is required");
+    }
+
+    // Find the registered user
+    const user = await User.findOne({
+        email: email.trim().toLowerCase()
+    }).select("name email avatar");
+
+    if (!user) {
+        return fail(res, 404, "User not found");
+    }
+
+    const result = await Workspace.updateOne(
+        {
+            _id: workspace._id,
+            members: { $ne: user._id }
+        },
+        {
+            $addToSet: { members: user._id }
+        }
+    );
+
+    if (result.modifiedCount === 0) {
+        return fail(res, 400, "User is already a workspace member");
+    }
+
+    ok(res, user, 201);
 }
