@@ -1,0 +1,17 @@
+.app-body { display: flex; align-items: stretch; min-height: calc(100vh - 48px); }
+.app-main { flex: 1; min-width: 0; }
+.sidebar { width: 240px; flex-shrink: 0; padding: 16px 8px; border-right: 1px solid var(--border); font-size: 14px; }
+.sidebar h2 { font-size: 12px; color: var(--text-muted); margin: 16px 8px 8px; }
+.sidebar summary { padding: 8px; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.sidebar-link { display: block; padding: 8px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+.sidebar details .sidebar-link { padding-left: 28px; }
+.sidebar-link:hover { background: var(--bg-hover); }
+.sidebar-link.active { background: var(--bg-selected); color: var(--primary); }
+.sidebar form { display: grid; gap: 8px; padding: 8px; }
+.sidebar input { padding: 8px; border: 1px solid var(--input-border); border-radius: 4px; min-width: 0; }
+.sidebar-btn { background: var(--btn-bg); color: var(--btn-text); border: 0; border-radius: 6px; padding: 8px; cursor: pointer; }
+.sidebar-error { color: var(--err-text); padding: 0 8px; }
+@media (max-width: 700px) {
+    .app-body { flex-direction: column; }
+    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+}

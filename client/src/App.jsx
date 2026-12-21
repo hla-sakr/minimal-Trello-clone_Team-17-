@@ -10,6 +10,7 @@ import RegisterPage from "./pages/RegisterPage";
 import ProfilePage from "./pages/ProfilePage";
 import BoardsPage from "./pages/BoardsPage";
 import BoardPage from "./pages/BoardPage";
+import WorkspacePage from "./pages/WorkspacePage";
 
 // ===== MEMBER 2 (Hla): removed the unused BoardsPlaceholder (the real BoardsPage is used below) =====
 
@@ -25,6 +26,8 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/boards" element={<BoardsPage />} />
           <Route path="/boards/:boardId" element={<BoardPage />} />
+          <Route path="/workspaces/:workspaceId" element={<WorkspacePage />} />
+          <Route path="/workspaces/:workspaceId/members" element={<WorkspacePage tab="members" />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
