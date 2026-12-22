@@ -33,7 +33,7 @@ docker compose up --build
 ## Team contributions
 
 | Member | Name | Feature | 
-|---|---|---|---|
+|---|---|---|
 | 1 | Natalie David Nashaat | Authentication Logic, Google sign-up, profile, Socket.IO setup, deployment (Railway), Docker |
 | 2 | Hla mohamed shebl sakr | Boards, members, access rule, notifications |
 | 3 | Rana Saleh | Lists management (Create, Read, Update, Delete), List reordering using Drag and Drop, and real-time List updates using Socket.IO |
