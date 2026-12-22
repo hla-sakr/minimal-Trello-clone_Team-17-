@@ -41,14 +41,18 @@ export async function updateMe(req, res) {
 
     // 2) Only then check the new password's rules
     const pwError = passwordError(password);
-    if (pwError) return res.status(400).json({ success: false, message: pwError });
+    if (pwError) 
+      return res.status(400).json({ success: false, message: pwError });
 
     user.passwordHash = await bcrypt.hash(password, 10);
   }
 
   // 4.Apply the simple fields and save
-  if (name !== undefined) user.name = name.trim();
-  if (avatar !== undefined) user.avatar = avatar;
+  if (name !== undefined) 
+    user.name = name.trim();
+  if (avatar !== undefined) 
+    user.avatar = avatar;
+  
   await user.save();
 
   res.json({ success: true, data: cleanUser(user) });

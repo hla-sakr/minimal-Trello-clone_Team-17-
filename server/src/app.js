@@ -76,6 +76,7 @@ app.use((req, res) => {
 });
 
 // Error handler
+//When a controller or middleware calls: next(err);
 app.use((err, req, res, next) => {
   let status = err.status || 500;
   let message = err.message;

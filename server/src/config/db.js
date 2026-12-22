@@ -10,7 +10,6 @@ export default async function connectDB() {
         //MONGO_URI=mongodb://127.0.0.1:27017/minimal-Trello-clone_Team-17
         /* 
            mongodb://: We are connecting using the MongoDB protocol
-           127.0.0.1: The database is running on our own computer (localhost).
            27017: MongoDB's default port
            minimal-Trello-clone_Team-17: The database name
         */

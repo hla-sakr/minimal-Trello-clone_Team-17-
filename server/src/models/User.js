@@ -41,7 +41,7 @@ const userSchema = new Schema(
     googleId: {
       type: String,
       default: ""
-    }, //<----- has nothing as default value
+    }, //has nothing as default value
 
     avatar: {
       type: String,

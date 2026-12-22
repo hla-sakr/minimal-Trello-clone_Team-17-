@@ -2,6 +2,16 @@
 
 import rateLimit from "express-rate-limit";
 
+// Instead of manually writing code to count requests, we use the express-rate-limit library.
+
+// It handles:
+// - Tracking requests by IP
+// - Maintaining request counts
+// - Managing time windows
+// - Rejecting requests that exceed the limit
+// - Sending rate-limit headers
+// - Returning a configurable error response
+
 export const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,//15 minutes
     limit: 10,//10 tries per IP

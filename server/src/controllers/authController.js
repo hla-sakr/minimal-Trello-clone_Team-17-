@@ -148,10 +148,9 @@ export async function googleLogin(req, res) {
   const email = payload.email.toLowerCase();
   let user = await User.findOne({ email });
 
-  // Step 4: If no account exists, create a new Google account
+  // 3. If no account exists, create a new Google account
   if (!user) {
     user = await User.create({
-      
       //Keeps only the first 50 characters Why? Because your User schema limits names to 50 characters
       name: (payload.name || email).slice(0, 50),
       email,
@@ -162,8 +161,7 @@ export async function googleLogin(req, res) {
     //Same starter workspace as a normal signup.
     await Workspace.create({ name: "Trello workspace", owner: user._id, members: [user._id] }); //!for initial startup workspace 
   }
-    // Step 5: If the account is already linked to Google
-    // make sure it is the SAME Google account.
+    // 4. If the account is already linked to Google, make sure it is the SAME Google account
   else if (user.googleId) {
       if (user.googleId !== payload.sub) {
         return res.status(401).json({
@@ -172,8 +170,7 @@ export async function googleLogin(req, res) {
         });
       }
     }
-    // Step 6: If the account exists but has no googleId,
-    // do NOT link it automatically.
+    // 5. If the account exists but has no googleId, do NOT link it automatically
     else {
       return res.status(409).json({
         success: false,
@@ -183,7 +180,7 @@ export async function googleLogin(req, res) {
     }
 
 
-    // 3. Same response as normal login
+    // 6. Same response as normal login
     res.json({
       success: true,
       data: {

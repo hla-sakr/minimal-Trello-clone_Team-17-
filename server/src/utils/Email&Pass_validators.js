@@ -12,8 +12,8 @@
  *  \.: a dot (.)
  *  [^\s@]+: one or more characters that are not whitespace or @
  *  $: end of the string
- *  .test() checks whether a string matches the Regex pattern. It returns true if the pattern matches and false otherwise.
- *  .trim() removes spaces from the beginning and end of the text.
+ *  .test() checks whether a string matches the Regex pattern, It returns true if the pattern matches and false otherwise
+ *  .trim() removes spaces from the beginning and end of the text
  */
 export function isEmail(v) {
     return typeof v === "string"
